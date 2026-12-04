@@ -829,7 +829,17 @@ class Questlog
 
     pbDrawOutlineText(@main, 188, 54, 512, 384, quest.name,
                       Color.new(255, 172, 115), Color.new(0, 0, 0))
-    drawTextExMulti(@main, 188, 84, 318, 8, quest.desc.gsub(/\\n/, "\n"),
+    echoln $PokemonSystem.level_caps
+    description = quest.desc.gsub(/\\n/, "\n")
+    if $PokemonSystem.level_caps == 1
+      level_cap_text = _INTL("Level cap: {1}",getCurrentLevelCap())
+      echoln getCurrentLevelCap()
+      description = description.gsub("<level_cap>", "\n#{level_cap_text}")
+    else
+      description = description.gsub("<level_cap>", "")
+    end
+    echoln description
+    drawTextExMulti(@main, 188, 84, 318, 8, description,
                     Color.new(255, 255, 255), Color.new(0, 0, 0))
     location_y = 330
     current_language = getCurrentLanguage

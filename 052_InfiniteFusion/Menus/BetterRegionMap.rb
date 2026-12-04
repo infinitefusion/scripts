@@ -338,6 +338,7 @@ class BetterRegionMap
 
 
   def add_map_icon_at_position(id, position, icon_path)
+    return unless position
     @window["point#{id}"] = Sprite.new(@mapvp)
     @window["point#{id}"].bmp(icon_path)
     @window["point#{id}"].src_rect.width = @window["point#{id}"].bmp.height

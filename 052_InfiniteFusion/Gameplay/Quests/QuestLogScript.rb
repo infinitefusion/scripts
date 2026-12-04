@@ -51,6 +51,7 @@ def showNewMainQuestMessage(title, description, show_description)
   pbCallBub(3)
   Kernel.pbMessage(_INTL("\\C[3]NEW MAIN OBJECTIVE: \\n") + title)
   if show_description
+    description = description.gsub("<level_cap>","")
     pbCallBub(3)
     Kernel.pbMessage("\\C[1]" + description)
   end

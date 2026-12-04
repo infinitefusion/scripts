@@ -19,8 +19,8 @@ module Settings
   }
 
   STARTUP_MESSAGES = "Pokémon Infinite Fusion 2 is now available! Download it from the game's Discord!" #Legacy starting PIF1 6.8
-  STARTUP_MESSAGES_KANTO = "Pokémon Infinite Fusion 2 is now available! Download it from the game's Discord!"
-  STARTUP_MESSAGES_HOENN = "Pokémon Infinite Fusion 2 is still in development. Make sure to restart the game once in a while if you experience any lag issues."
+  STARTUP_MESSAGES_KANTO = ""
+  STARTUP_MESSAGES_HOENN = "Pokémon Infinite Fusion 2 is still in development. Make sure to restart the game once in a while if you experience any lag."
   
   MAIN_MENU_LINKS = {
     "Discord" => "https://discord.com/invite/infinitefusion",
@@ -68,7 +68,7 @@ module Settings
 
 
   #Spritepack
-  NEWEST_SPRITEPACK_MONTH = 11
+  NEWEST_SPRITEPACK_MONTH = 12
   NEWEST_SPRITEPACK_YEAR = 2026
 end
 

@@ -88,7 +88,9 @@ end
 def count_safari_species(compared_species)
   nb = 0
   caught = pbSafariState.caught_pokemon || []
-  caught.each do |caught_species|
+  echoln caught
+  caught.each do |caught_pokemon|
+    caught_species = caught_pokemon.species
     if caught_species == compared_species
       nb += 1
     end
@@ -359,10 +361,11 @@ Events.onAction.prepend(proc { |_sender, _e|
   next unless $PokemonTemp.overworld_safari
   next if $game_player.jumping? || $game_player.moving?
   next if $game_player.pbFacingEvent
+  next unless is_outdoor_map?
   facing_terrain = $game_player.pbFacingTerrainTag
   next if facing_terrain.can_surf_freely && !$PokemonGlobal.surfing
   next if facing_terrain.acroBike
-  if pbSafariState.ballcount > 0
+  if pbSafariState.ballcount >= 0
     pbSafariState.ballcount -= 1
     updateSafariBallDisplay
     ball_event = throw_ow_safari_ball
