@@ -356,10 +356,18 @@ class PokemonSummary_Scene
                 _INTL("SKILLS"),
                 _INTL("MOVES"),
                 _INTL("MOVES")][page - 1]
+
+    levels_color = [@text_color_base, @text_color_shadow]
+    if $PokemonSystem.level_caps == 1 && @pokemon.level >= getCurrentLevelCap
+      levels_color = [pbColor(:DARKRED),pbColor(:LIGHTRED)]
+      if isDarkMode
+        levels_color = [pbColor(:LIGHTRED), pbColor(:DARKRED)]
+      end
+    end
     textpos = [
       [pagename, 26, 10, 0, base, shadow],
       [@pokemon.name, 46, 56, 0, base, shadow],
-      [@pokemon.level.to_s, 46, 86, 0, @text_color_base, @text_color_shadow],
+      [@pokemon.level.to_s, 46, 86, 0, levels_color[0], levels_color[1]],
       [_INTL("Item"), 66, 312, 0, base, shadow]
     ]
     # Write the held item's name
