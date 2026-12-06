@@ -16,7 +16,7 @@ module MessageConfig
 
   FONT_NAME_CHINESE        = "Fusion Poke Pixel Normal zh-Hans"
   SMALL_FONT_NAME_CHINESE  = "Fusion Poke Pixel Small zh-Hans"
-  NARROW_FONT_NAME_CHINESE = "Fusion Poke Pixel Normal zh-Hans"
+  NARROW_FONT_NAME_CHINESE = "Fusion Poke Pixel Narrow zh-Hans"
 
   BUBBLE_TEXT_BASE   =  Color.new(248,248,248)#(72,80,88)#DIALOG
   BUBBLE_TEXT_SHADOW= Color.new(166,160,151)
