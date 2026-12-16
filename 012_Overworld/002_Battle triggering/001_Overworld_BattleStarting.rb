@@ -1046,19 +1046,15 @@ def pbPickup(pkmn)
   return unless rand(100) < 10 # 10% chance
   # Common items to find (9 items from this list are added to the pool)
   pickupList = pbDynamicItemList(
-    :POTION,
-    :ANTIDOTE,
-    :SUPERPOTION,
-    :GREATBALL,
-    :REPEL,
-    :ESCAPEROPE,
     :DNASPLICERS,
     :DNAREVERSER,
+    :SUPERPOTION,
+    :GREATBALL,
     :FUSIONREPEL,
-    :FUSIONBALL,
+    :ESCAPEROPE,
     :FULLHEAL,
     :HYPERPOTION,
-    :ULTRABALL,
+    :FUSIONBALL,
     :REVIVE,
     :RARECANDY,
     :SUNSTONE,
