@@ -135,12 +135,15 @@ class PokeRadar_UI
     generated_new_icon = generateFusionIcon(headPokeFileName,bitmapPath)
     result_bitmap = generated_new_icon ? AnimatedBitmap.new(bitmapPath) : bitmap1
 
-    for i in 0..bitmap1.width-1
-      for j in ((bitmap1.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET)..bitmap1.height-1
-        temp = bitmap2.bitmap.get_pixel(i, j)
-        result_bitmap.bitmap.set_pixel(i, j, temp)
-      end
+    y_start = (bitmap1.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET
+    copy_h = bitmap1.height - y_start
+    if copy_h > 0 && bitmap1.width > 0
+      src_rect = Rect.new(0, y_start, bitmap1.width, copy_h)
+      result_bitmap.bitmap.fill_rect(src_rect, Color.new(0, 0, 0, 0))
+      result_bitmap.bitmap.blt(0, y_start, bitmap2.bitmap, src_rect)
     end
+    bitmap1.dispose if generated_new_icon
+    bitmap2.dispose
     icon = IconSprite.new(x, y)
     icon.setBitmapDirectly(result_bitmap)
     return icon
