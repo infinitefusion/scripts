@@ -122,6 +122,20 @@ class SystemOptionsScene < PokemonOption_Scene
                                _INTL("Disables some options that aren't supported when playing on mobile.")]
     )
 
+    options << EnumOption.new(_INTL("Swap Confirm/Cancel"), [_INTL("Off"), _INTL("On")],
+                              proc { $PokemonSystem.swap_confirm_cancel || 0 },
+                              proc { |value| $PokemonSystem.swap_confirm_cancel = value },
+                              [_INTL("Use the default Confirm and Cancel buttons."),
+                               _INTL("Swap the Confirm and Cancel buttons (Nintendo / Game Boy layout).")]
+    )
+
+    options << EnumOption.new(_INTL("Swap Cancel/Run"), [_INTL("Off"), _INTL("On")],
+                              proc { $PokemonSystem.swap_back_action || 0 },
+                              proc { |value| $PokemonSystem.swap_back_action = value },
+                              [_INTL("Use the default Cancel/Menu and Run buttons."),
+                               _INTL("Swap the Cancel/Menu button with the Run/Action button.")]
+    )
+
 
     return options
   end
