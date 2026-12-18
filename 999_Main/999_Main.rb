@@ -137,14 +137,14 @@ end
 
 
 def showLoadingScreen
-  loading_screen_folder = "Graphics/titles/loading_screens"
+  loading_screen_folder = "Graphics/Titles/loading_screens"
   available_loading_screens = Dir.glob("#{loading_screen_folder}/*.png")
   if available_loading_screens.length > 0
     selected_loading_screen = available_loading_screens.sample
   else
-    selected_loading_screen = "Graphics/titles/default_loading_screen"
+    selected_loading_screen = "Graphics/Titles/default_loading_screen"
   end
-  logo_path = "Graphics/titles/no_ai_logo"
+  logo_path = "Graphics/Titles/no_ai_logo"
   picture = Sprite.new(@viewport)
      picture.bitmap = pbBitmap(selected_loading_screen)
      picture.visible=true
@@ -159,7 +159,7 @@ end
 
 
 def showLoadMovie
-  path = "Graphics\\Pictures\\introMarill"
+  path = "Graphics/Pictures/introMarill"
   loading_screen = Sprite.new(@viewport)
   loading_screen.bitmap = pbBitmap(path)
   loading_screen.visible=true
