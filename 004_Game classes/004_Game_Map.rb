@@ -566,13 +566,9 @@ class Game_Map
       @scroll_rest -= distance
     end
     # Only update events that are on-screen
-    for event in @events.values
-      event.update
-    end
+    @events.each_value { |event| event.update }
     # Update common events
-    for common_event in @common_events.values
-      common_event.update
-    end
+    @common_events.each_value { |common_event| common_event.update }
     # Update fog
     @fog_ox -= @fog_sx / 8.0
     @fog_oy -= @fog_sy / 8.0

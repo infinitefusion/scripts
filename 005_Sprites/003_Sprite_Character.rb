@@ -175,11 +175,15 @@ class Sprite_Character < RPG::Sprite
   end
 
   def applyDayNightTone()
-    if @character.is_a?(Game_Event) && @character.name[/regulartone/i]
-      self.tone.set(0, 0, 0, 0)
-    else
-      pbDayNightTint(self)
+    if @character.is_a?(Game_Event)
+      @is_regular_tone = !(@character.name[/regulartone/i].nil?) if @is_regular_tone.nil?
+      if @is_regular_tone
+        t = self.tone
+        t.set(0, 0, 0, 0) if t.red != 0 || t.green != 0 || t.blue != 0 || t.gray != 0
+        return
+      end
     end
+    pbDayNightTint(self)
   end
 
   def updateCharacterBitmap
@@ -235,8 +239,11 @@ class Sprite_Character < RPG::Sprite
       else
         @charbitmap.dispose if @charbitmap
 
-        @charbitmap = updateCharacterBitmap()
-        @charbitmap = @bitmap_override.clone if @bitmap_override
+        if @bitmap_override
+          @charbitmap = @bitmap_override.clone
+        else
+          @charbitmap = updateCharacterBitmap()
+        end
 
         RPG::Cache.retain('Graphics/Characters/', @character_name, @character_hue) if @character == $game_player
         @charbitmapAnimated = true
@@ -270,7 +277,8 @@ class Sprite_Character < RPG::Sprite
     if @tile_id == 0
       sx = @character.pattern * @cw
       sy = ((@character.direction - 2) / 2) * @ch
-      self.src_rect.set(sx, sy, @cw, @ch)
+      sr = self.src_rect
+      sr.set(sx, sy, @cw, @ch) if sr.x != sx || sr.y != sy || sr.width != @cw || sr.height != @ch
       self.oy = (@spriteoffset rescue false) ? @ch - 16 : @ch
       self.oy -= @character.bob_height
     end
