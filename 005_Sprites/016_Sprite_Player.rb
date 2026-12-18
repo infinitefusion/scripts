@@ -63,7 +63,6 @@ class Sprite_Player < Sprite_Character
   end
 
   def generateClothedBitmap()
-    @charbitmap.bitmap.clone # nekkid sprite
     baseBitmap = @charbitmap.bitmap.clone # nekkid sprite
 
     if $game_player.hasGraphicsOverride? && @character_name != "fish"
@@ -106,7 +105,10 @@ class Sprite_Player < Sprite_Character
     end
 
     outfitBitmap = AnimatedBitmap.new(outfitFilename, clothes_color_shift) if pbResolveBitmap(outfitFilename)
-    baseBitmap.blt(0, 0, outfitBitmap.bitmap, outfitBitmap.bitmap.rect) if outfitBitmap
+    if outfitBitmap
+      baseBitmap.blt(0, 0, outfitBitmap.bitmap, outfitBitmap.bitmap.rect)
+      outfitBitmap.dispose
+    end
     @previous_action = @character_name
     return baseBitmap
   end

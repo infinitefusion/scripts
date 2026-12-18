@@ -210,7 +210,7 @@ class LightEffect_Basic < LightEffect
     @light.opacity = 100
     @light.ox      = 32
     @light.oy      = 48
-    if (Object.const_defined?(:ScreenPosHelper) rescue false)
+    if defined?(ScreenPosHelper)
       @light.x      = ScreenPosHelper.pbScreenX(@event)
       @light.y      = ScreenPosHelper.pbScreenY(@event)
       @light.zoom_x = ScreenPosHelper.pbScreenZoomX(@event)
@@ -235,7 +235,7 @@ class LightEffect_GlowPlant < LightEffect
     @light.opacity = 150 if isInMtMoon()
     @light.ox      = 32
     @light.oy      = 48
-    if (Object.const_defined?(:ScreenPosHelper) rescue false)
+    if defined?(ScreenPosHelper)
       @light.x      = ScreenPosHelper.pbScreenX(@event)
       @light.y      = ScreenPosHelper.pbScreenY(@event)
       @light.zoom_x = ScreenPosHelper.pbScreenZoomX(@event)
@@ -267,7 +267,7 @@ class LightEffect_DayNight < LightEffect
     if @light.opacity>0
       @light.ox = 32
       @light.oy = 48
-      if (Object.const_defined?(:ScreenPosHelper) rescue false)
+      if defined?(ScreenPosHelper)
         @light.x      = ScreenPosHelper.pbScreenX(@event)
         @light.y      = ScreenPosHelper.pbScreenY(@event)
         @light.zoom_x = ScreenPosHelper.pbScreenZoomX(@event)
@@ -278,10 +278,9 @@ class LightEffect_DayNight < LightEffect
         @light.zoom_x = 1.0
         @light.zoom_y = 1.0
       end
-      @light.tone.set($game_screen.tone.red,
-                      $game_screen.tone.green,
-                      $game_screen.tone.blue,
-                      $game_screen.tone.gray)
+      st = $game_screen.tone
+      lt = @light.tone
+      lt.set(st.red, st.green, st.blue, st.gray) if lt.red != st.red || lt.green != st.green || lt.blue != st.blue || lt.gray != st.gray
     end
   end
 end

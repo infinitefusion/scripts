@@ -35,7 +35,7 @@ class SpriteAnimation
     @_animation_height   = height
     @_animation_duration = @_animation.frame_max
     fr = 20
-    if @_animation.name[/\[\s*(\d+?)\s*\]\s*$/]
+    if @_animation.name && @_animation.name[/\[\s*(\d+?)\s*\]\s*$/]
       fr = $~[1].to_i
     end
     @_animation_frame_skip = Graphics.frame_rate / fr
@@ -69,7 +69,7 @@ class SpriteAnimation
     return if @_loop_animation == nil
     @_loop_animation_index = 0
     fr = 20
-    if @_animation.name[/\[\s*(\d+?)\s*\]\s*$/]
+    if @_loop_animation.name && @_loop_animation.name[/\[\s*(\d+?)\s*\]\s*$/]
       fr = $~[1].to_i
     end
     @_loop_animation_frame_skip = Graphics.frame_rate / fr
@@ -94,10 +94,11 @@ class SpriteAnimation
   def dispose_animation
     return if @_animation_sprites == nil
     sprite = @_animation_sprites[0]
-    if sprite != nil
+    if sprite != nil && sprite.bitmap && @@_reference_count.key?(sprite.bitmap)
       @@_reference_count[sprite.bitmap] -= 1
-      if @@_reference_count[sprite.bitmap] == 0
-        sprite.bitmap.dispose
+      if @@_reference_count[sprite.bitmap] <= 0
+        @@_reference_count.delete(sprite.bitmap)
+        sprite.bitmap.dispose unless sprite.bitmap.disposed?
       end
     end
     for sprite in @_animation_sprites
@@ -110,10 +111,11 @@ class SpriteAnimation
   def dispose_loop_animation
     return if @_loop_animation_sprites == nil
     sprite = @_loop_animation_sprites[0]
-    if sprite != nil
+    if sprite != nil && sprite.bitmap && @@_reference_count.key?(sprite.bitmap)
       @@_reference_count[sprite.bitmap] -= 1
-      if @@_reference_count[sprite.bitmap] == 0
-        sprite.bitmap.dispose
+      if @@_reference_count[sprite.bitmap] <= 0
+        @@_reference_count.delete(sprite.bitmap)
+        sprite.bitmap.dispose unless sprite.bitmap.disposed?
       end
     end
     for sprite in @_loop_animation_sprites
