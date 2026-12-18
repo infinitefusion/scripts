@@ -41,16 +41,29 @@ class Movie
     @timeElapsed = Time.now
 
     pbBGMPlay(@bgm)
-    while (@currentFrame <= @maxFrame)# && !(@canStopEarly && Input::ACTION))
-      break if Input.trigger?(Input::C) && @canStopEarly
+    picture = Sprite.new(viewport)
+    picture.visible = true
+    wait_frames = [Graphics.frame_rate / 20, 1].max
+    skipped = false
+    while (@currentFrame <= @maxFrame) && !skipped
       frame = sprintf(@framesPath, @currentFrame)
-      picture = Sprite.new(viewport)
-      picture.bitmap = pbBitmap(frame)
-      picture.visible=true
-      pbWait(Graphics.frame_rate / 20)
-      picture.dispose
+      old_bmp = picture.bitmap
+      resolved = pbResolveBitmap(frame)
+      picture.bitmap = resolved ? Bitmap.new(resolved) : nil
+      old_bmp.dispose if old_bmp && !old_bmp.disposed?
+      wait_frames.times do
+        Graphics.update
+        Input.update
+        if @canStopEarly && (Input.trigger?(Input::USE) || Input.trigger?(Input::ACTION) ||
+                             Input.trigger?(Input::BACK) || Input.trigger?(Input::SPECIAL))
+          skipped = true
+          break
+        end
+      end
       @currentFrame += 1
     end
+    picture.bitmap.dispose if picture.bitmap && !picture.bitmap.disposed?
+    picture.dispose
     @finished=true
     pbBGMStop
   end
