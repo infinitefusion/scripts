@@ -511,6 +511,11 @@ class PokeBattle_Scene
     target = target[0] if target && target.is_a?(Array)
     animations = pbLoadBattleAnimations
     return if !animations
+    if animations.respond_to?(:find_common)
+      a = animations.find_common("Common:" + animName)
+      pbAnimationCore(a,user,(target!=nil) ? target : user) if a
+      return
+    end
     animations.each do |a|
       next if !a || a.name!="Common:"+animName
       pbAnimationCore(a,user,(target!=nil) ? target : user)
