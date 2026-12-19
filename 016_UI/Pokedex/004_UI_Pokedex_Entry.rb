@@ -178,6 +178,12 @@ class PokemonPokedexInfo_Scene
   def pbEndScene
     pbFadeOutAndHide(@sprites) { pbUpdate }
     pbDisposeSpriteHash(@sprites)
+    if @creditsOverlaySprite && !@creditsOverlaySprite.disposed?
+      @creditsOverlaySprite.dispose
+    end
+    @creditsOverlaySprite = nil
+    @creditsOverlay = nil
+    BaseSpriteExtracter.instance.clear_sheet_cache if defined?(BaseSpriteExtracter)
     @typebitmap.dispose if @typebitmap
     @viewport.dispose
   end
