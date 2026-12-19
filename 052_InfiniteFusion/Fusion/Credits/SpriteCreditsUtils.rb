@@ -473,14 +473,96 @@ def getRandomSpriteArtist(creditsMap = nil, minimumNumberOfSprites = 10, giveUpA
   return nil
 end
 
-def getSpriteCredits(spriteName)
-  File.foreach(Settings::CREDITS_FILE_PATH) do |line|
-    row = line.split(',')
-    if row[0] == (spriteName)
-      return row[1]
+$_SPRITE_CREDITS_CACHE = {}
+$_SPRITE_CREDITS_CACHE_SIG = nil
+SPRITE_CREDITS_CACHE_MAX = 64
+
+def _sprite_credits_bsearch(file, file_size, target_bin)
+  lo = 0
+  hi = file_size
+  while lo < hi
+    mid = (lo + hi) >> 1
+    if mid > 0
+      file.seek(mid - 1)
+      file.gets
+    else
+      file.seek(0)
+    end
+    line = file.gets
+    # Skip multi-line CSV continuation lines (e.g. '",main,') that start with '"'
+    while line && line[0, 1] == '"'
+      line = file.gets
+    end
+    if !line
+      hi = mid
+      next
+    end
+    comma = line.index(',')
+    key = comma ? line[0, comma] : line.chomp
+    if key < target_bin
+      lo = file.pos
+    else
+      hi = mid
     end
   end
+
+  if lo > 0
+    file.seek(lo - 1)
+    file.gets
+  else
+    file.seek(0)
+  end
+  4.times do
+    line = file.gets
+    break unless line
+    next if line[0, 1] == '"'
+    comma = line.index(',')
+    key = comma ? line[0, comma] : line.chomp
+    if key == target_bin
+      row = line.split(',')
+      val = row[1]
+      if val
+        val = val.dup
+        val.force_encoding("UTF-8") if val.respond_to?(:force_encoding)
+      end
+      return val
+    end
+    break if key > target_bin
+  end
   return nil
+end
+
+def getSpriteCredits(spriteName)
+  return nil if !spriteName || spriteName.empty?
+  path = Settings::CREDITS_FILE_PATH
+  return nil unless File.exist?(path)
+
+  st = File.stat(path)
+  sig = [path, st.size, st.mtime.to_i]
+  if $_SPRITE_CREDITS_CACHE_SIG != sig
+    $_SPRITE_CREDITS_CACHE.clear
+    $_SPRITE_CREDITS_CACHE_SIG = sig
+  end
+
+  key_str = spriteName.to_s
+  if $_SPRITE_CREDITS_CACHE.key?(key_str)
+    val = $_SPRITE_CREDITS_CACHE.delete(key_str)
+    $_SPRITE_CREDITS_CACHE[key_str] = val
+    return val
+  end
+
+  result = nil
+  if st.size > 0
+    target_bin = key_str.dup
+    target_bin.force_encoding("ASCII-8BIT") if target_bin.respond_to?(:force_encoding)
+    File.open(path, "rb") do |f|
+      result = _sprite_credits_bsearch(f, st.size, target_bin)
+    end
+  end
+
+  $_SPRITE_CREDITS_CACHE.shift if $_SPRITE_CREDITS_CACHE.size >= SPRITE_CREDITS_CACHE_MAX
+  $_SPRITE_CREDITS_CACHE[key_str] = result
+  return result
 end
 
 def formatList(list, separator)
