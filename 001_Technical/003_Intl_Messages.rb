@@ -667,7 +667,7 @@ class Messages
   def loadMessageFile(filename)
     begin
       raw = File.open(filename, "rb") { |f| f.read }
-      if raw.bytesize >= 2 && raw.getbyte(0) == 4 && raw.getbyte(1) == 8
+      if raw.length >= 2 && raw[0, 2] == "\x04\x08"
         begin
           @messages = Marshal.load(raw)
         rescue TypeError, ArgumentError
