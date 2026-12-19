@@ -730,7 +730,9 @@ class PBAnimationPlayerX
         false
       end
     end
-    @@anim_cache_bytes = @@anim_cache_map.each_value.sum { |b| b.width * b.height * 4 }
+    total_bytes = 0
+    @@anim_cache_map.each_value { |b| total_bytes += b.width * b.height * 4 }
+    @@anim_cache_bytes = total_bytes
     bmp = AnimatedBitmap.new("Graphics/Animations/" + graphic, eff_hue).deanimate
     if bmp && !bmp.disposed?
       bmp_bytes = bmp.width * bmp.height * 4
