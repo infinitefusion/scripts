@@ -515,7 +515,7 @@ def _csv_lower_bound_key(file, file_size, target)
       next
     end
     comma_idx = line.index(',')
-    key = comma_idx ? line.byteslice(0, comma_idx) : line.strip
+    key = comma_idx ? line[0, comma_idx] : line.strip
     if key < target
       low = file.pos
     else
@@ -545,7 +545,7 @@ def _csv_lower_bound_key(file, file_size, target)
     return file_size if !line
     next if line.start_with?('"') || line.strip.empty?
     comma_idx = line.index(',')
-    key = comma_idx ? line.byteslice(0, comma_idx) : line.strip
+    key = comma_idx ? line[0, comma_idx] : line.strip
     return pos if key >= target
   end
 end
@@ -561,7 +561,7 @@ def _scan_credits_prefix(file, spriteName, alt_sprites, prefix_target)
       suffix = key[spriteName.length..-1] || ""
       if suffix.empty?
         alt_sprites[""] = row[2]
-      elsif suffix.match?(/\A[a-zA-Z]+\z/)
+      elsif suffix =~ /\A[a-zA-Z]+\z/
         alt_sprites[suffix] = row[2]
       end
     elsif key > prefix_target
@@ -621,7 +621,7 @@ def map_alt_sprite_letters_for_pokemon(spriteName)
         alt_sprites[""] = row[2]
         next
       end
-      next unless suffix.match?(/\A[a-zA-Z]+\z/)
+      next unless suffix =~ /\A[a-zA-Z]+\z/
       alt_sprites[suffix] = row[2]
     end
   end
