@@ -54,8 +54,8 @@ Always_Give_Shadow_If_Event_Name_Has = [
   "Trainer", "npc"
 ]
 
-NO_SHADOW_KEYWORDS_LOWER = No_Shadow_If_Event_Name_Has.map(&:downcase)
-ALWAYS_SHADOW_KEYWORDS_LOWER = Always_Give_Shadow_If_Event_Name_Has.map(&:downcase)
+NO_SHADOW_KEYWORDS_LOWER = No_Shadow_If_Event_Name_Has.map { |s| s.downcase }
+ALWAYS_SHADOW_KEYWORDS_LOWER = Always_Give_Shadow_If_Event_Name_Has.map { |s| s.downcase }
 
 # Determines whether or not an event should be given a shadow.
 def pbShouldGetShadow?(event)

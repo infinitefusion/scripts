@@ -177,7 +177,7 @@ class Spriteset_Map
       sprite.update
       any_disposed = true if sprite.disposed?
     end
-    @footsprites.reject!(&:disposed?) if any_disposed
+    @footsprites.reject! { |s| s.disposed? } if any_disposed
   end
 end
 
