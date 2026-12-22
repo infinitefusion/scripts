@@ -321,7 +321,7 @@ def pbGetText(infile)
       id = $~[2].to_i
       itemlength = 0
       if section[0][/^\d+$/]
-        intlhash = []
+        intlhash = {}
         itemlength = 3
         if ismap
           raise _INTL("Section {1} can't be an ordered list (section was recognized as an ordered list because its first line is a number)", name)
@@ -349,6 +349,11 @@ def pbGetText(infile)
       end
         intlhash[key] = MessageTypes.denormalizeValue(section[i + 1])
         i += 2       end
+      if itemlength == 3 && (intlhash.empty? || intlhash.keys.max < Messages::SPARSE_ARRAY_THRESHOLD)
+        arr = []
+        intlhash.each { |k, v| arr[k] = v }
+        intlhash = arr
+      end
       if ismap
         intldat[0] = [] if !intldat[0]
         intldat[0][id] = intlhash
@@ -428,6 +433,11 @@ class OrderedHash < Hash
 end
 
 class Messages
+  # Store large sparse ID tables (e.g. Species/Kinds/Entries/FormNames with
+  # triple-fusion IDs up to 1,000,033) as a Hash instead of padding millions
+  # of empty strings into an Array.
+  SPARSE_ARRAY_THRESHOLD = 10_000
+
   def initialize(filename = nil, delayLoad = false)
     @messages = nil
     @filename = filename
@@ -510,11 +520,31 @@ class Messages
         f.write(valkey + "\r\n")
         f.write(value + "\r\n")
       end
+    elsif msgs.is_a?(Hash)
+      f.write("[#{secname}]\r\n")
+      msgs.keys.sort.each do |j|
+        next if nil_or_empty?(msgs[j])
+        value = Messages.normalizeValue(msgs[j])
+        origValue = ""
+        if origMessages
+          origValue = Messages.normalizeValue(origMessages.get(secname, j))
+        else
+          origValue = Messages.normalizeValue(MessageTypes.get(secname, j))
+        end
+        f.write("#{j}\r\n")
+        f.write(origValue + "\r\n")
+        f.write(value + "\r\n")
+      end
     end
   end
 
   def messages
     return @messages || []
+  end
+
+  def setLoadedMessages(msgs)
+    @messages = msgs
+    @filename = nil
   end
 
   def extract(outfile)
@@ -546,20 +576,42 @@ class Messages
 
   def setMessages(type, array)
     @messages = [] if !@messages
-    arr = []
-    for i in 0...array.length
-      arr[i] = (array[i]) ? array[i] : ""
+    if array.length >= SPARSE_ARRAY_THRESHOLD
+      hash = {}
+      array.each_with_index do |val, i|
+        hash[i] = val if val && !val.empty?
+      end
+      @messages[type] = hash
+    else
+      arr = []
+      for i in 0...array.length
+        arr[i] = (array[i]) ? array[i] : ""
+      end
+      @messages[type] = arr
     end
-    @messages[type] = arr
   end
 
   def addMessages(type, array)
     @messages = [] if !@messages
-    arr = (@messages[type]) ? @messages[type] : []
-    for i in 0...array.length
-      arr[i] = (array[i]) ? array[i] : (arr[i]) ? arr[i] : ""
+    existing = @messages[type]
+    if existing.is_a?(Hash) || array.length >= SPARSE_ARRAY_THRESHOLD
+      hash = {}
+      if existing.is_a?(Hash)
+        hash.merge!(existing)
+      elsif existing.is_a?(Array)
+        existing.each_with_index { |val, i| hash[i] = val if val && !val.empty? }
+      end
+      array.each_with_index do |val, i|
+        hash[i] = val if val && !val.empty?
+      end
+      @messages[type] = hash
+    else
+      arr = (existing) ? existing : []
+      for i in 0...array.length
+        arr[i] = (array[i]) ? array[i] : (arr[i]) ? arr[i] : ""
+      end
+      @messages[type] = arr
     end
-    @messages[type] = arr
   end
 
   def self.createHash(_type, array)
@@ -615,10 +667,18 @@ class Messages
   def loadMessageFile(filename)
     begin
       raw = File.open(filename, "rb") { |f| f.read }
-      begin
-        @messages = Marshal.load(Encryption.xor(raw))
-      rescue TypeError, ArgumentError
-        @messages = Marshal.load(raw)  # fallback for old unencrypted file
+      if raw.length >= 2 && raw[0, 2] == "\x04\x08"
+        begin
+          @messages = Marshal.load(raw)
+        rescue TypeError, ArgumentError
+          @messages = Marshal.load(Encryption.xor(raw))
+        end
+      else
+        begin
+          @messages = Marshal.load(Encryption.xor(raw))
+        rescue TypeError, ArgumentError
+          @messages = Marshal.load(raw)  # fallback for old unencrypted file
+        end
       end
       if !@messages.is_a?(Array)
         @messages = nil
@@ -642,6 +702,9 @@ class Messages
     delayedLoad
     return 0 if !@messages
     return 0 if !@messages[type]
+    if @messages[type].is_a?(Hash) && !@messages[type].is_a?(OrderedHash)
+      return @messages[type].empty? ? 0 : (@messages[type].keys.max + 1)
+    end
     return @messages[type].length
   end
 
@@ -762,7 +825,11 @@ module MessageTypes
   end
 
   def self.loadMessageFile(filename)
-    @@messages.loadMessageFile(filename)
+    ret = @@messages.loadMessageFile(filename)
+    if filename == "Data/messages.dat" && ret
+      @@messagesFallback.setLoadedMessages(ret)
+    end
+    return ret
   end
 
   def self.get(type, id)
