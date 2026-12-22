@@ -134,21 +134,30 @@ class Spriteset_Map
     @@viewport1.ox = 0
     @@viewport1.oy = 0
     @@viewport1.ox += $game_screen.shake
+    @panorama.begin_update
     @panorama.ox = tmox/2
     @panorama.oy = tmoy/2
+    @panorama.end_update
+
+    @fog.begin_update
     @fog.ox         = tmox+@map.fog_ox
     @fog.oy         = tmoy+@map.fog_oy
     @fog.zoom_x     = @map.fog_zoom/100.0
     @fog.zoom_y     = @map.fog_zoom/100.0
+    @fog.end_update
     @fog.opacity    = @map.fog_opacity
     @fog.blend_type = @map.fog_blend_type
     @fog.tone       = @map.fog_tone
 
-    @fog2.ox         = tmox+@map.fog2_ox if @fog2
-    @fog2.oy         = tmoy+@map.fog2_oy if @fog2
-    @fog2.zoom_x     = @map.fog_zoom/100.0 if @fog2
-    @fog2.zoom_y     = @map.fog_zoom/100.0 if @fog2
-    @fog2.opacity    = @map.fog2_opacity if @fog2
+    if @fog2
+      @fog2.begin_update
+      @fog2.ox         = tmox+@map.fog2_ox
+      @fog2.oy         = tmoy+@map.fog2_oy
+      @fog2.zoom_x     = @map.fog_zoom/100.0
+      @fog2.zoom_y     = @map.fog_zoom/100.0
+      @fog2.end_update
+      @fog2.opacity    = @map.fog2_opacity
+    end
 
 
     @panorama.update
