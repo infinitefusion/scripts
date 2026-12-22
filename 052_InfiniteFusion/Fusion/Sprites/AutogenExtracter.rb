@@ -1,5 +1,5 @@
 class AutogenExtracter < PIFSpriteExtracter
-  SPRITESHEET_FOLDER_PATH = "Graphics\\Battlers\\spritesheets_autogen\\"
+  SPRITESHEET_FOLDER_PATH = "Graphics/Battlers/spritesheets_autogen/"
   SPRITE_SIZE = 96 # Size of each sprite in the spritesheet
   COLUMNS = 10 # Number of columns in the spritesheet
   SHEET_WIDTH = SPRITE_SIZE * COLUMNS # 2880 pixels wide spritesheet

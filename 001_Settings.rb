@@ -46,7 +46,7 @@ module Settings
   CUSTOM_BASE_SPRITE_FOLDER = "Graphics/CustomBattlers/local_sprites/BaseSprites/"
   BATTLERS_FOLDER = "Graphics/Battlers/Autogens/"
   DOWNLOADED_SPRITES_FOLDER = "Graphics/temp/"
-  DEFAULT_SPRITE_PATH = "Graphics/Battlers/Special/000.png"
+  DEFAULT_SPRITE_PATH = "Graphics/Battlers/special/000.png"
   CREDITS_FILE_PATH = "Data/sprites/Sprite_Credits.csv"
 
   VERSION_FILE_PATH = "Data/VERSION"
