@@ -307,12 +307,15 @@ class Game_Event < Game_Character
     return @to_update if !recalc
     return true if @trigger && (@trigger == 3 || @trigger == 4)
     return true if @move_route_forcing
-    return true if @event.name[/update/i]
-    range = 2   # Number of tiles
-    return false if self.screen_x - @sprite_size[0]/2 > Graphics.width + range * Game_Map::TILE_WIDTH
-    return false if self.screen_x + @sprite_size[0]/2 < -range * Game_Map::TILE_WIDTH
-    return false if self.screen_y_ground - @sprite_size[1] > Graphics.height + range * Game_Map::TILE_HEIGHT
-    return false if self.screen_y_ground < -range * Game_Map::TILE_HEIGHT
+    @always_update = !(@event.name[/update/i].nil?) if @always_update.nil?
+    return true if @always_update
+    half_w = @sprite_size[0] >> 1
+    sx = self.screen_x
+    return false if sx - half_w > Graphics.width + 64
+    return false if sx + half_w < -64
+    sy = self.screen_y_ground
+    return false if sy - @sprite_size[1] > Graphics.height + 64
+    return false if sy < -64
     return true
   end
 

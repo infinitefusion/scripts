@@ -54,6 +54,9 @@ Always_Give_Shadow_If_Event_Name_Has = [
   "Trainer", "npc"
 ]
 
+NO_SHADOW_KEYWORDS_LOWER = No_Shadow_If_Event_Name_Has.map { |s| s.downcase }
+ALWAYS_SHADOW_KEYWORDS_LOWER = Always_Give_Shadow_If_Event_Name_Has.map { |s| s.downcase }
+
 # Determines whether or not an event should be given a shadow.
 def pbShouldGetShadow?(event)
   return false if event.character_name == "invisible"
@@ -62,18 +65,15 @@ def pbShouldGetShadow?(event)
   return false unless page
   return false unless event.visible?
   return false if page.graphic.character_name == ""
-  Always_Give_Shadow_If_Event_Name_Has.each do |e|
-    name = event.name.clone
-    e.downcase
-    name.downcase
-    return true if name.include?(e)
+  raw_name = event.name.to_s
+  name_cmp = Case_Sensitive ? raw_name : raw_name.downcase
+  always_list = Case_Sensitive ? Always_Give_Shadow_If_Event_Name_Has : ALWAYS_SHADOW_KEYWORDS_LOWER
+  always_list.each do |e|
+    return true if name_cmp.include?(e)
   end
-  No_Shadow_If_Event_Name_Has.each do |e|
-    name = event.name.clone
-    e.downcase
-    name.downcase
-
-    return false if name.include?(e)
+  no_list = Case_Sensitive ? No_Shadow_If_Event_Name_Has : NO_SHADOW_KEYWORDS_LOWER
+  no_list.each do |e|
+    return false if name_cmp.include?(e)
   end
   return true
 end
@@ -81,6 +81,7 @@ end
 # Extending so we can access some private instance variables.
 class Game_Character
   attr_reader :jump_count
+  attr_reader :erased
 end
 
 unless Spriteset_Map.respond_to?(:viewport)
@@ -238,7 +239,7 @@ class Sprite_Character
     @shadow.z = self.z - 1
 
     if @shadow
-      if @charbitmap.disposed? || @character.instance_eval { @erased }
+      if (@charbitmap && @charbitmap.disposed?) || @character.erased
         @shadow.dispose
         @shadow = nil
       end
@@ -264,12 +265,12 @@ class Sprite_Character
 
   def update
     ow_shadow_update
-    position_shadow
     return unless @character
-    page_index = nil
-    if @character.is_a?(Game_Event) # && should_update?
+    if @character.is_a?(Game_Event)
+      return if !@character.should_update?
       page_index = @character.page
       if @old_page_index != page_index
+        @old_page_index = page_index
         if pbShouldGetShadow?(@character)
           make_shadow
         else
@@ -277,8 +278,8 @@ class Sprite_Character
         end
       end
     end
-    @old_page_index = page_index
-    update_shadow_for_bushdepth
+    position_shadow if @shadow
+    update_shadow_for_bushdepth if @shadow
   end
 
   def update_shadow_for_bushdepth

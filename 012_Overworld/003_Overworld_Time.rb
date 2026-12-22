@@ -125,12 +125,22 @@ end
 
 def pbDayNightTint(object)
   return if !$scene.is_a?(Scene_Map)
-  if Settings::TIME_SHADING && GameData::MapMetadata.exists?($game_map.map_id) &&
-    GameData::MapMetadata.get($game_map.map_id).outdoor_map
+  map_id = $game_map.map_id
+  if $dn_cache_map_id != map_id
+    $dn_cache_map_id = map_id
+    meta = GameData::MapMetadata.try_get(map_id)
+    $dn_cache_outdoor = !!(Settings::TIME_SHADING && meta && meta.outdoor_map)
+  end
+  t = object.tone
+  if $dn_cache_outdoor
     tone = PBDayNight.getTone
-    object.tone.set(tone.red, tone.green, tone.blue, tone.gray)
-  else
-    object.tone.set(0, 0, 0, 0)
+    r = tone.red
+    g = tone.green
+    b = tone.blue
+    gr = tone.gray
+    t.set(r, g, b, gr) if t.red != r || t.green != g || t.blue != b || t.gray != gr
+  elsif t.red != 0 || t.green != 0 || t.blue != 0 || t.gray != 0
+    t.set(0, 0, 0, 0)
   end
 end
 
