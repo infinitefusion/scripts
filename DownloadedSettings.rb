@@ -3,19 +3,19 @@ module Settings
   LATEST_GAME_RELEASE = "6.8.0"
 
   SHINY_POKEMON_CHANCE = 16
-  SNOW_DAY = false
+  SNOW_DAY = true
   MEW_OW_ENCOUNTER_CHANCE = 1
   EXPERIMENTAL_FEATURES = false
 
   ALTERING_CAVE_ENCOUNTERS =
     {
-    :MONDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :CHIKORITA],
-    :TUESDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :CYNDAQUIL],
-    :WEDNESDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :TOTODILE],
-    :THURSDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :TURTWIG],
-    :FRIDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :CHIMCHAR],
-    :SATURDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :PIPLUP],
-    :SUNDAY => [:ZUBAT, :ZUBAT, :ZUBAT, :WOOBAT, :PIKACHU],
+    :MONDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :SMOOCHUM],
+    :TUESDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :STANTLER],
+    :WEDNESDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :SNORUNT],
+    :THURSDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :SWIRLIX],
+    :FRIDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :STARYU],
+    :SATURDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :CHINGLING],
+    :SUNDAY => [:DELIBIRD, :DELIBIRD, :DELIBIRD, :WOOBAT, :LITWICK],
   }
 
   STARTUP_MESSAGES = "Pokémon Infinite Fusion 2 is now available! Download it from the game's Discord!" #Legacy starting PIF1 6.8
@@ -50,12 +50,6 @@ module Settings
   BASE_POKEMON_SPRITES_REPO_URL = ""
   BASE_POKEMON_ALT_SPRITES_REPO_URL = ""
   BASE_POKEMON_ALT_SPRITES_NEW_URL = ""
-
-  BASE_POKEMON_SPRITESHEET_URL = "https://infinitefusion.net/spritesheets/spritesheets_base/"		#legacy
-  CUSTOM_FUSIONS_SPRITESHEET_URL = "https://infinitefusion.net/spritesheets/spritesheets_custom/"	#legacy
-  BASE_POKEMON_SPRITESHEET_RESIZED_URL = "https://infinitefusion.net/spritesheets_resized/spritesheets_base/"		#legacy
-  CUSTOM_FUSIONS_SPRITESHEET_RESIZED_URL = "https://infinitefusion.net/spritesheets_resized/spritesheets_custom/"	#legacy
- 
 
   BASE_POKEMON_SPRITESHEET_TRUE_SIZE_URL = "https://infinitefusion.net/customsprites/spritesheets/spritesheets_base/"
   CUSTOM_FUSIONS_SPRITESHEET_TRUE_SIZE_URL = "https://infinitefusion.net/customsprites/spritesheets/spritesheets_custom/"
