@@ -41,6 +41,8 @@ class PokemonSystem
   attr_accessor :obtained_transfer_box
 
   attr_accessor :selected_reference_sprite_categories
+  attr_accessor :swap_confirm_cancel
+  attr_accessor :swap_back_action
 
   def initialize
     @textspeed = 1 # Text speed (0=slow, 1=normal, 2=fast)
@@ -74,6 +76,8 @@ class PokemonSystem
     @no_pokemon_center = false
     @random_sprites = true
     @prompt_nicknames = true
+    @swap_confirm_cancel = 0 # 0=default, 1=swap Confirm (C) and Cancel (B)
+    @swap_back_action = 0    # 0=default, 1=swap Cancel/Menu (B) and Run/Action (A)
   end
 end
 
