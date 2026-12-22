@@ -538,6 +538,8 @@ def pbEncounter(enc_type)
   $PokemonTemp.forceSingleBattle = false
   EncounterModifier.triggerEncounterEnd
   return true
+rescue
+  return false
 end
 
 #Feebas can only be caught while fishing with a pokeblock in the water
