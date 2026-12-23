@@ -22,6 +22,16 @@ class PokemonEncounters
     end
   end
 
+  def refresh()
+    map_ID = $game_map.map_id
+    encounter_data = getEncounterMode().get(map_ID, $PokemonGlobal.encounter_version)
+    encounter_data = GameData::Encounter.get(map_ID, $PokemonGlobal.encounter_version) if !encounter_data
+    if encounter_data
+      encounter_data.step_chances.each { |type, value| @step_chances[type] = value }
+      @encounter_tables = Marshal.load(Marshal.dump(encounter_data.types))
+    end
+  end
+
   def getEncounterMode()
 
     mode = GameData::Encounter
@@ -528,6 +538,8 @@ def pbEncounter(enc_type)
   $PokemonTemp.forceSingleBattle = false
   EncounterModifier.triggerEncounterEnd
   return true
+rescue
+  return false
 end
 
 #Feebas can only be caught while fishing with a pokeblock in the water

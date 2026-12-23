@@ -4,9 +4,17 @@
 class Sprite_Reflection
   attr_reader :visible
 
+  # All values are in source pixels, measured upwards from the bottom of the
+  # character's frame (the feet). Transparent padding counts towards them.
+  CUT_HEIGHT  = 8    # Rows that are completely hidden
+  FADE_HEIGHT = 16   # Rows above those that fade in gradually
+  FADE_STEP   = 2    # Height of each fade band (smaller = smoother, more sprites)
+  SURF_Y_SHIFT = 24
+  OW_POKEMON_SWIMMING_Y_SHIFT = 32
+
   def initialize(parent_sprite, viewport = nil)
     @parent_sprite = parent_sprite
-    @sprite = nil
+    @sprites = []
     @height = 0
     @fixedheight = false
     if @parent_sprite.character && @parent_sprite.character != $game_player &&
@@ -21,8 +29,7 @@ class Sprite_Reflection
 
   def dispose
     return if @disposed
-    @sprite&.dispose
-    @sprite = nil
+    dispose_sprites
     @parent_sprite = nil
     @disposed = true
   end
@@ -37,57 +44,102 @@ class Sprite_Reflection
 
   def visible=(value)
     @visible = value
-    @sprite.visible = value if @sprite && !@sprite.disposed?
+    @sprites.each { |sprite| sprite.visible = value if !sprite.disposed? }
   end
 
   def update
     return if disposed?
-    shouldShow = @parent_sprite.visible
-    if !shouldShow
-      # Just-in-time disposal of sprite
-      if @sprite
-        @sprite.dispose
-        @sprite = nil
-      end
+    if !@parent_sprite.visible
+      # Just-in-time disposal of sprites
+      dispose_sprites
       return
     end
-    # Just-in-time creation of sprite
-    @sprite = Sprite.new(@viewport) if !@sprite
-    if @sprite
-      x = @parent_sprite.x - (@parent_sprite.ox * TilemapRenderer::ZOOM_X)
-      y = @parent_sprite.y - (@parent_sprite.oy * TilemapRenderer::ZOOM_Y)
-      y -= Game_Map::TILE_HEIGHT * TilemapRenderer::ZOOM_Y if event.character_name[/offset/i]
-      @height = $PokemonGlobal.bridge if !@fixedheight
-      y += @height * TilemapRenderer::ZOOM_Y * Game_Map::TILE_HEIGHT / 2
-      width  = @parent_sprite.src_rect.width
-      height = @parent_sprite.src_rect.height
-      @sprite.x        = x + ((width / 2) * TilemapRenderer::ZOOM_X)
-      @sprite.y        = y + ((height + (height / 2)) * TilemapRenderer::ZOOM_Y)
-      @sprite.ox       = width / 2
-      @sprite.oy       = (height / 2) - 2   # Hard-coded 2 pixel shift up
-      @sprite.oy       -= event.bob_height * 2
-      @sprite.z        = @parent_sprite.groundY - (Graphics.height / 2)
-      @sprite.z        -= 1000   # Still water is -2000, map is 0 and above
-      @sprite.z        += 1 if event == $game_player
-      @sprite.zoom_x   = @parent_sprite.zoom_x
-      if Settings::ANIMATE_REFLECTIONS
-        @sprite.zoom_x   += 0.05 * @sprite.zoom_x * Math.sin(2 * Math::PI * System.uptime)
-      end
-      @sprite.zoom_y   = @parent_sprite.zoom_y
-      @sprite.angle    = 180.0
-      @sprite.mirror   = true
-      @sprite.bitmap   = @parent_sprite.bitmap
-      @sprite.tone     = @parent_sprite.tone
-      if @height > 0
-        @sprite.color   = Color.new(48, 96, 160, 255)   # Dark still water
-        @sprite.opacity = @parent_sprite.opacity
-        @sprite.visible = !Settings::TIME_SHADING   # Can't time-tone a colored sprite
-      else
-        @sprite.color   = Color.new(224, 224, 224, 96)
-        @sprite.opacity = @parent_sprite.opacity * 3 / 4
-        @sprite.visible = true
-      end
-      @sprite.src_rect = @parent_sprite.src_rect
+
+    x = @parent_sprite.x - (@parent_sprite.ox * TilemapRenderer::ZOOM_X)
+    y = @parent_sprite.y - (@parent_sprite.oy * TilemapRenderer::ZOOM_Y)
+    y -= Game_Map::TILE_HEIGHT * TilemapRenderer::ZOOM_Y if event.character_name[/offset/i]
+    @height = $PokemonGlobal.bridge if !@fixedheight
+    y += @height * TilemapRenderer::ZOOM_Y * Game_Map::TILE_HEIGHT / 2
+
+    if event == $game_player && $PokemonGlobal.surfing
+      y -= SURF_Y_SHIFT * TilemapRenderer::ZOOM_Y
     end
+    if event.is_a?(OverworldPokemonEvent) && event.is_swimming
+      y -= OW_POKEMON_SWIMMING_Y_SHIFT * TilemapRenderer::ZOOM_Y
+    end
+
+    src    = @parent_sprite.src_rect
+    width  = src.width
+    height = src.height
+
+    sprite_x = x + ((width / 2) * TilemapRenderer::ZOOM_X)
+    sprite_y = y + ((height + (height / 2)) * TilemapRenderer::ZOOM_Y)
+    ox = width / 2
+    oy = (height / 2) - 2   # Hard-coded 2 pixel shift up
+    oy -= event.bob_height * 2
+    z = @parent_sprite.groundY - (Graphics.height / 2)
+    z -= 1000   # Still water is -2000, map is 0 and above
+    z += 1 if event == $game_player
+    zoom_x = @parent_sprite.zoom_x
+    if Settings::ANIMATE_REFLECTIONS
+      zoom_x += 0.05 * zoom_x * Math.sin(2 * Math::PI * System.uptime)
+    end
+
+    bands = fade_bands(height)
+    # Just-in-time creation of sprites
+    @sprites.pop.dispose while @sprites.length > bands.length
+    @sprites.push(Sprite.new(@viewport)) while @sprites.length < bands.length
+
+    bands.each_with_index do |(from_feet, band_height, alpha), i|
+      top = height - from_feet - band_height   # Row within the frame
+      sprite = @sprites[i]
+      sprite.bitmap = @parent_sprite.bitmap
+      sprite.src_rect.set(src.x, src.y + top, width, band_height)
+      sprite.x      = sprite_x
+      sprite.y      = sprite_y
+      sprite.ox     = ox
+      sprite.oy     = oy - top   # Keeps every band lined up with the others
+      sprite.z      = z
+      sprite.zoom_x = zoom_x
+      sprite.zoom_y = @parent_sprite.zoom_y
+      sprite.angle  = 180.0
+      sprite.mirror = true
+      sprite.tone   = @parent_sprite.tone
+      if @height > 0
+        sprite.color   = Color.new(48, 96, 160, 255)   # Dark still water
+        sprite.opacity = @parent_sprite.opacity * alpha
+        sprite.visible = !Settings::TIME_SHADING   # Can't time-tone a colored sprite
+      else
+        sprite.color   = Color.new(224, 224, 224, 96)
+        sprite.opacity = @parent_sprite.opacity * 3 * alpha / 4
+        sprite.visible = true
+      end
+    end
+  end
+
+  private
+
+  def dispose_sprites
+    @sprites.each { |sprite| sprite.dispose if !sprite.disposed? }
+    @sprites.clear
+  end
+
+  # Returns [distance from the feet, band height, opacity multiplier] for each
+  # slice. The feet are the bottom of the frame and the top of the reflection.
+  def fade_bands(frame_height)
+    bands = []
+    top = [CUT_HEIGHT, frame_height].min
+    fade_end = [CUT_HEIGHT + FADE_HEIGHT, frame_height].min
+    steps = (FADE_HEIGHT.to_f / FADE_STEP).ceil
+    step = 1
+    while top < fade_end
+      band_height = [FADE_STEP, fade_end - top].min
+      bands.push([top, band_height, step.to_f / (steps + 1)])
+      top += band_height
+      step += 1
+    end
+    # The rest of the sprite, at full strength
+    bands.push([top, frame_height - top, 1.0]) if top < frame_height
+    return bands
   end
 end

@@ -34,8 +34,8 @@ module Settings
   # getRandomCustomFusionForIntro
   FUSION_ICON_SPRITE_OFFSET = 10
 
-  ANIMATE_REFLECTIONS = false # GAME_ID == :IF_HOENN #true
-  USE_REFLECTIONS = false
+  ANIMATE_REFLECTIONS = true # GAME_ID == :IF_HOENN #true
+  USE_REFLECTIONS = true
   # Infinite fusion settings
   NB_POKEMON = 576
   TRANSFER_BOX_DISCLAIMER_MESSAGE = ""

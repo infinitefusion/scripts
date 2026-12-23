@@ -224,6 +224,37 @@ class LightEffect_Basic < LightEffect
   end
 end
 
+class LightEffect_Candle < LightEffect_Basic
+  BASE_ZOOM    = 0.6   # Size compared to a normal light
+  BASE_OPACITY = 100
+
+  def initialize(event,viewport=nil,map=nil,filename=nil)
+    super(event,viewport,map,filename)
+    @flicker = 0.0                 # -1.0 to 1.0
+    @flicker_target = 0.0
+    @flicker_wait = 0
+  end
+
+  def update
+    return if !@light || !@event
+    super
+    if @flicker_wait <= 0
+      @flicker_target = rand * 2.0 - 1.0
+      @flicker_wait   = 3 + rand(5)
+    end
+    @flicker_wait -= 1
+    @flicker += (@flicker_target - @flicker) * 0.3
+
+    zoom = BASE_ZOOM + @flicker * 0.03
+    @light.ox      = @light.bitmap.width / 2
+    @light.oy      = @light.bitmap.height / 2
+    @light.y      -= (16 * @light.zoom_y).round
+    @light.zoom_x *= zoom
+    @light.zoom_y *= zoom
+    @light.opacity = BASE_OPACITY + (@flicker * 15).round
+  end
+end
+
 class LightEffect_GlowPlant < LightEffect
   def update
     return if !darknessEffectOnCurrentMap()
@@ -398,6 +429,8 @@ Events.onSpritesetCreate += proc { |_sender,e|
       spriteset.addUserSprite(LightEffect_Basic.new(event,viewport,map,filename))
     elsif event.name[/^light$/i]
       spriteset.addUserSprite(LightEffect_Basic.new(event,viewport,map))
+    elsif event.name[/^candlelight$/i]
+      spriteset.addUserSprite(LightEffect_Candle.new(event,viewport,map))
     end
   end
   spriteset.addUserSprite(Particle_Engine.new(viewport,map))

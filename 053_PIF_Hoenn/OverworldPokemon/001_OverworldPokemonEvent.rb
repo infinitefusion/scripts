@@ -15,6 +15,7 @@ class OverworldPokemonEvent < Game_Event
   attr_reader :part_of_pokeradar_chain
   attr_reader :noticed_player_once
   attr_reader :last_facing_direction
+  attr_reader :is_swimming
 
   attr_reader :glow_in_the_dark
 

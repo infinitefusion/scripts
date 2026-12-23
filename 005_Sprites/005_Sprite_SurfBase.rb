@@ -1,7 +1,7 @@
 class Sprite_SurfBase
   attr_reader :visible
   attr_accessor :event
-
+  attr_reader :sprite
   def initialize(sprite, event, viewport = nil)
     @rsprite = sprite
     @sprite = nil
