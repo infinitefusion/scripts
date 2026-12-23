@@ -267,6 +267,7 @@ module GameData
     def calculate_name()
       body_nat_dex = GameData::NAT_DEX_MAPPING[@body_pokemon.id_number] ? GameData::NAT_DEX_MAPPING[@body_pokemon.id_number] : @body_pokemon.id_number
       head_nat_dex = GameData::NAT_DEX_MAPPING[@head_pokemon.id_number] ? GameData::NAT_DEX_MAPPING[@head_pokemon.id_number] : @head_pokemon.id_number
+      return @head_pokemon.name if head_nat_dex == body_nat_dex
       begin
         split_names = get_split_names
         prefix = split_names[head_nat_dex][0]
