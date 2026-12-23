@@ -267,11 +267,12 @@ module GameData
     def calculate_name()
       body_nat_dex = GameData::NAT_DEX_MAPPING[@body_pokemon.id_number] ? GameData::NAT_DEX_MAPPING[@body_pokemon.id_number] : @body_pokemon.id_number
       head_nat_dex = GameData::NAT_DEX_MAPPING[@head_pokemon.id_number] ? GameData::NAT_DEX_MAPPING[@head_pokemon.id_number] : @head_pokemon.id_number
+      return @head_pokemon.name if head_nat_dex == body_nat_dex
       begin
         split_names = get_split_names
         prefix = split_names[head_nat_dex][0]
         suffix = split_names[body_nat_dex][1]
-        if prefix[-1] == suffix[0]
+        if prefix.length > 1 && prefix[-1] == suffix[0]
           prefix = prefix[0..-2]
         end
         suffix = suffix.capitalize if prefix.end_with?(" ")
