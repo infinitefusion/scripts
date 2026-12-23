@@ -271,7 +271,7 @@ module GameData
         split_names = get_split_names
         prefix = split_names[head_nat_dex][0]
         suffix = split_names[body_nat_dex][1]
-        if prefix[-1] == suffix[0]
+        if prefix.length > 1 && prefix[-1] == suffix[0]
           prefix = prefix[0..-2]
         end
         suffix = suffix.capitalize if prefix.end_with?(" ")
