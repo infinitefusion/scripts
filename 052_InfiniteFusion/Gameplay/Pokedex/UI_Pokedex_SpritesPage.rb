@@ -65,7 +65,8 @@ class PokemonPokedexInfo_Scene
     @sprites["bgSelected_next"].setBitmap("Graphics/Pictures/Pokedex/bg_forms_selected_small")
     @sprites["bgSelected_next"].visible = false
 
-    @creditsOverlay = BitmapSprite.new(Graphics.width, Graphics.height, @viewport).bitmap
+    @creditsOverlaySprite = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
+    @creditsOverlay = @creditsOverlaySprite.bitmap
 
   end
 
@@ -450,7 +451,12 @@ class PokemonPokedexInfo_Scene
 
   def showSpriteCredits(filename, generated_sprite = false)
     return unless filename
-    @creditsOverlay.dispose
+    if !@creditsOverlaySprite || @creditsOverlaySprite.disposed?
+      @creditsOverlaySprite = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
+      @creditsOverlay = @creditsOverlaySprite.bitmap
+    else
+      @creditsOverlay.clear
+    end
 
     spritename = File.basename(filename, '.*')
 
@@ -467,7 +473,6 @@ class PokemonPokedexInfo_Scene
     x = Graphics.width / 2
     label_base_color = Color.new(248, 248, 248)
     label_shadow_color = Color.new(104, 104, 104)
-    @creditsOverlay = BitmapSprite.new(Graphics.width, Graphics.height, @viewport).bitmap
     split_name = splitSpriteCredits(author_name, @creditsOverlay, @creditsOverlay.width - 20)
     line_height = @creditsOverlay.text_size(author_name).height
     textpos = split_name.each_with_index.map { |name, index|

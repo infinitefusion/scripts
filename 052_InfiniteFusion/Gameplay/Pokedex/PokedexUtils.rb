@@ -13,14 +13,21 @@ class PokedexUtils
   end
 
   def getLocalBaseSpriteAlts(dex_number)
+    dir = Settings::CUSTOM_BASE_SPRITES_FOLDER
+    return [] unless dir && File.directory?(dir)
+    entries = Dir.entries(dir)
+    return [] if entries.size <= 2
+    existing = {}
+    entries.each { |f| existing[f.downcase] = f }
     local_sprite_alts = []
     baseFilename = "#{dex_number}"
     possible_alt_letters = getAltLettersList()
     possible_alt_letters << ""
     possible_alt_letters.each { |alt_letter|
-      spritename = "#{baseFilename}#{alt_letter}"
-      local_path = "#{Settings::CUSTOM_BASE_SPRITES_FOLDER}/#{spritename}.png"
-      if pbResolveBitmap(local_path)
+      filename = "#{baseFilename}#{alt_letter}.png"
+      actual = existing[filename.downcase]
+      if actual
+        local_path = "#{dir}/#{actual}"
         local_sprite_alts << getLocalSpriteID(local_path)
       end
     }
@@ -28,17 +35,24 @@ class PokedexUtils
   end
 
   def getLocalFusionSpriteAlts(head_id,body_id)
+    dir = "#{Settings::CUSTOM_BATTLERS_FOLDER_INDEXED}/#{head_id.to_s}"
+    return [] unless File.directory?(dir)
+    entries = Dir.entries(dir)
+    return [] if entries.size <= 2
+    existing = {}
+    entries.each { |f| existing[f.downcase] = f }
     local_sprite_alts = []
     baseFilename = "#{head_id}.#{body_id}"
     possible_alt_letters = getAltLettersList()
     possible_alt_letters << ""
     possible_alt_letters.each { |alt_letter|
-      spritename = "#{baseFilename}#{alt_letter}"
-          local_path = "#{Settings::CUSTOM_BATTLERS_FOLDER_INDEXED}/#{head_id.to_s}/#{spritename}.png"
-          if pbResolveBitmap(local_path)
-            local_sprite_alts << getLocalSpriteID(local_path)
-          end
-      }
+      filename = "#{baseFilename}#{alt_letter}.png"
+      actual = existing[filename.downcase]
+      if actual
+        local_path = "#{dir}/#{actual}"
+        local_sprite_alts << getLocalSpriteID(local_path)
+      end
+    }
     return local_sprite_alts
   end
 

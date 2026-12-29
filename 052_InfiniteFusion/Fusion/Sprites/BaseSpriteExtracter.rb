@@ -13,7 +13,7 @@ class BaseSpriteExtracter < PIFSpriteExtracter
   def load_bitmap_from_spritesheet(pif_sprite)
     alt_letter = pif_sprite.alt_letter
     spritesheet_file = getSpritesheetPath(pif_sprite)
-    spritesheet_bitmap = AnimatedBitmap.new(spritesheet_file).bitmap
+    spritesheet_bitmap = get_cached_spritesheet_bitmap(spritesheet_file)
 
     letter_index = letters_to_index(alt_letter)
     sprite_x_position, sprite_y_position = get_sprite_position_on_spritesheet(letter_index, SPRITE_SIZE, NB_COLUMNS_BASESPRITES)
@@ -21,9 +21,32 @@ class BaseSpriteExtracter < PIFSpriteExtracter
 
     sprite_bitmap = Bitmap.new(SPRITE_SIZE, SPRITE_SIZE)
     sprite_bitmap.blt(0, 0, spritesheet_bitmap, src_rect)
-    spritesheet_bitmap.dispose # Dispose since not needed
 
     return sprite_bitmap
+  end
+
+  def get_cached_spritesheet_bitmap(spritesheet_file)
+    if @cached_sheet_path == spritesheet_file && @cached_sheet_anim && !@cached_sheet_anim.disposed?
+      bmp = @cached_sheet_anim.bitmap
+      return bmp if bmp && !bmp.disposed?
+    end
+    clear_sheet_cache
+    @cached_sheet_anim = AnimatedBitmap.new(spritesheet_file)
+    @cached_sheet_path = spritesheet_file
+    return @cached_sheet_anim.bitmap
+  end
+
+  def clear_sheet_cache
+    if @cached_sheet_anim && !@cached_sheet_anim.disposed?
+      @cached_sheet_anim.dispose
+    end
+    @cached_sheet_anim = nil
+    @cached_sheet_path = nil
+  end
+
+  def clear_cache
+    clear_sheet_cache
+    super
   end
 
   def letters_to_index(letters)
