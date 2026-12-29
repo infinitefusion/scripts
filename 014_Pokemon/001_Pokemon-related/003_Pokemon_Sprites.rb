@@ -249,12 +249,15 @@ class PokemonIconSprite < SpriteWrapper
     generated_new_icon = generateFusionIcon(headPokeFileName, bitmapPath)
     result_icon = generated_new_icon ? AnimatedBitmap.new(bitmapPath) : icon1
 
-    for i in 0..icon1.width - 1
-      for j in ((icon1.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET)..icon1.height - 1
-        temp = icon2.bitmap.get_pixel(i, j)
-        result_icon.bitmap.set_pixel(i, j, temp)
-      end
+    y_start = (icon1.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET
+    copy_h = icon1.height - y_start
+    if copy_h > 0 && icon1.width > 0
+      src_rect = Rect.new(0, y_start, icon1.width, copy_h)
+      result_icon.bitmap.fill_rect(src_rect, Color.new(0, 0, 0, 0))
+      result_icon.bitmap.blt(0, y_start, icon2.bitmap, src_rect)
     end
+    icon1.dispose if generated_new_icon
+    icon2.dispose
     return result_icon
   end
 
@@ -320,6 +323,8 @@ class PokemonIconSprite < SpriteWrapper
     end
     self.src_rect.x = self.src_rect.width * @currentFrame
     # Update "jumping" animation (used in party screen)
+    old_ax = @adjusted_x
+    old_ay = @adjusted_y
     if @selected
       @adjusted_x = 4
       @adjusted_y = (@currentFrame >= @numFrames / 2) ? -2 : 6
@@ -327,8 +332,10 @@ class PokemonIconSprite < SpriteWrapper
       @adjusted_x = 0
       @adjusted_y = 0
     end
-    self.x = self.x
-    self.y = self.y
+    if @adjusted_x != old_ax || @adjusted_y != old_ay
+      self.x = self.x
+      self.y = self.y
+    end
   end
 end
 

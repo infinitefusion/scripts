@@ -21,20 +21,25 @@ class PokemonBoxIcon
       return AnimatedBitmap.new(fusedIconFilePath)
     end
 
+    ensureFusionIconExists
     headSprite = AnimatedBitmap.new(GameData::Species.icon_filename(headPoke, spriteform_head, nil, headShiny))
     bodySprite = AnimatedBitmap.new(GameData::Species.icon_filename(bodyPoke, spriteform_body, nil, bodyShiny))
 
     fusedIcon = Bitmap.new(headSprite.width, headSprite.height)
     fusedIcon.blt(0, 0, headSprite.bitmap, Rect.new(0, 0, headSprite.width, headSprite.height))
 
-    for i in 0...bodySprite.width
-      for j in ((bodySprite.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET)...bodySprite.height
-        pixel = bodySprite.bitmap.get_pixel(i, j)
-        fusedIcon.set_pixel(i, j, pixel)
-      end
+    y_start = (bodySprite.height / 2) + Settings::FUSION_ICON_SPRITE_OFFSET
+    copy_h = bodySprite.height - y_start
+    if copy_h > 0 && bodySprite.width > 0
+      src_rect = Rect.new(0, y_start, bodySprite.width, copy_h)
+      fusedIcon.fill_rect(src_rect, Color.new(0, 0, 0, 0))
+      fusedIcon.blt(0, y_start, bodySprite.bitmap, src_rect)
     end
 
+    headSprite.dispose
+    bodySprite.dispose
     fusedIcon.save_to_png(fusedIconFilePath)
+    fusedIcon.dispose
     return AnimatedBitmap.new(fusedIconFilePath)
   end
 
