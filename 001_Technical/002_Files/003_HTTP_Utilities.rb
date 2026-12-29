@@ -5,6 +5,7 @@
 #############################
 
 def pbPostData(url, postdata, filename=nil, depth=0)
+  return "" if !downloadAllowed?()
   return "" unless url =~ /^https?:\/\/([^\/]+)(.*)$/
   host = $1
   path = $2
@@ -151,6 +152,7 @@ end
 
 
 def downloadAllowed?()
+  return false if !$PokemonSystem
   return $PokemonSystem.download_sprites==0
 end
 

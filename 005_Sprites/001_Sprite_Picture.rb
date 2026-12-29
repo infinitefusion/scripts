@@ -11,6 +11,7 @@ class Sprite_Picture
   end
 
   def update
+    return if !@sprite && @picture.name == ""
     @sprite.update if @sprite
     # If picture file name is different from current one
     if @picture_name != @picture.name

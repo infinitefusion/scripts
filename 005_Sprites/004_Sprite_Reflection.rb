@@ -106,11 +106,13 @@ class Sprite_Reflection
       sprite.mirror = true
       sprite.tone   = @parent_sprite.tone
       if @height > 0
-        sprite.color   = Color.new(48, 96, 160, 255)   # Dark still water
+        @color_bridge ||= Color.new(48, 96, 160, 255)   # Dark still water
+        sprite.color   = @color_bridge
         sprite.opacity = @parent_sprite.opacity * alpha
         sprite.visible = !Settings::TIME_SHADING   # Can't time-tone a colored sprite
       else
-        sprite.color   = Color.new(224, 224, 224, 96)
+        @color_water ||= Color.new(224, 224, 224, 96)
+        sprite.color   = @color_water
         sprite.opacity = @parent_sprite.opacity * 3 * alpha / 4
         sprite.visible = true
       end

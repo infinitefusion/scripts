@@ -171,8 +171,13 @@ class Spriteset_Map
 
   def update
     old_update
-    return if @footsprites.nil?
-    @footsprites.each { |sprite| sprite.update }
+    return if @footsprites.nil? || @footsprites.empty?
+    any_disposed = false
+    @footsprites.each do |sprite|
+      sprite.update
+      any_disposed = true if sprite.disposed?
+    end
+    @footsprites.reject! { |s| s.disposed? } if any_disposed
   end
 end
 
@@ -252,11 +257,15 @@ class Footsprite
     @sprite.opacity = @opacity
   end
 
+  def disposed?
+    return @disposed
+  end
+
   def dispose
     return if @disposed
     @disposed = true
     @event.erase
-    (0...@chardata.length).each { |i| @chardata.delete_at(i) if @chardata[i] == @rsprite }
+    @chardata.delete(@rsprite)
     @rsprite.dispose
     @sprite.dispose
     @sprite = nil

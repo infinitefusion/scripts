@@ -20,6 +20,7 @@ class SecretBaseFetcher
 
   # Fetch a secret base by playerID
   def fetch_base(player_id)
+      return nil if !downloadAllowed?()
       url = "#{SECRETBASE_DOWNLOAD_URL}/get-base?playerID=#{player_id}"
 
       begin
