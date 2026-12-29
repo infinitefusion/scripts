@@ -42,12 +42,15 @@ class PokemonTemp
 
     yield gameEvent if block_given?
 
-    registerTempEvent(map_id, gameEvent)
+    registerTempEvent($game_map.map_id, gameEvent)
 
-    $game_map.events[key_id] = gameEvent
-    sprite = Sprite_Character.new(Spriteset_Map.viewport, $game_map.events[key_id])
-    $scene.spritesets[$game_map.map_id] = Spriteset_Map.new($game_map) if $scene.spritesets[$game_map.map_id] == nil
-    $scene.spritesets[$game_map.map_id].character_sprites.push(sprite)
+    $game_map.instance_variable_set(:@events, $game_map.events.merge(key_id => gameEvent))
+    spriteset = $scene.spritesets[$game_map.map_id]
+    if spriteset
+      spriteset.character_sprites.push(Sprite_Character.new(Spriteset_Map.viewport, gameEvent))
+    else
+      $scene.spritesets[$game_map.map_id] = Spriteset_Map.new($game_map)
+    end
     return gameEvent
   end
 
