@@ -34,18 +34,25 @@ class SpritesBitmapCache
   def add(pif_sprite,bitmap)
     sprite_key = get_cache_key(pif_sprite)
     echoln "adding key #{sprite_key} to cache"
+    if @@cache.key?(sprite_key)
+      old_bmp = @@cache.delete(sprite_key)
+      old_bmp.dispose if old_bmp && !old_bmp.disposed?
+      @@usage_order.delete(sprite_key)
+    end
     @@cache[sprite_key] = bitmap.clone
 
-    if @@cache.size >= Settings::SPRITE_CACHE_MAX_NB
+    while @@cache.size >= Settings::SPRITE_CACHE_MAX_NB && !@@usage_order.empty?
       # Evict least recently used (first in order)
       oldest_key = @@usage_order.shift
-      @@cache.delete(oldest_key)
+      old_bmp = @@cache.delete(oldest_key)
+      old_bmp.dispose if old_bmp && !old_bmp.disposed?
       echoln "Evicted: #{oldest_key} from sprite cache"
     end
     @@usage_order << sprite_key
   end
 
   def clear
+    @@cache.each_value { |bmp| bmp.dispose if bmp && !bmp.disposed? }
     @@cache = {}
     @@usage_order = []
   end

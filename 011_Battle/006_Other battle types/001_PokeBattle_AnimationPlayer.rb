@@ -703,6 +703,54 @@ end
 class PBAnimationPlayerX
   attr_accessor :looping
   MAX_SPRITES = 60
+  ANIM_CACHE_LIMIT = 8 # Retain last 8 animation sheets (capped by byte budget)
+  ANIM_CACHE_MAX_BYTES = 32 * 1024 * 1024 # 32 MB decoded RGBA ceiling
+
+  def self.fetch_anim_bitmap(graphic, hue)
+    @@anim_cache ||= []
+    @@anim_cache_map ||= {}
+    @@anim_cache_bytes ||= 0
+    # Normalize hue to 0..359 before skipping imperceptible CPU hue_change (e.g. Ember hue=1)
+    h = (hue || 0) % 360
+    eff_hue = (h <= 25 || h >= 335) ? 0 : h
+    key = [graphic, eff_hue]
+    bmp = @@anim_cache_map[key]
+    if bmp && !bmp.disposed?
+      @@anim_cache.delete(key)
+      @@anim_cache.push(key)
+      return bmp
+    end
+    # Prune any externally disposed entries (e.g. RPG::Cache.clear) so byte accounting stays exact
+    @@anim_cache.reject! do |k|
+      b = @@anim_cache_map[k]
+      if !b || b.disposed?
+        @@anim_cache_map.delete(k)
+        true
+      else
+        false
+      end
+    end
+    total_bytes = 0
+    @@anim_cache_map.each_value { |b| total_bytes += b.width * b.height * 4 }
+    @@anim_cache_bytes = total_bytes
+    bmp = AnimatedBitmap.new("Graphics/Animations/" + graphic, eff_hue).deanimate
+    if bmp && !bmp.disposed?
+      bmp_bytes = bmp.width * bmp.height * 4
+      @@anim_cache_map[key] = bmp
+      @@anim_cache.delete(key)
+      @@anim_cache.push(key)
+      @@anim_cache_bytes += bmp_bytes
+      while @@anim_cache.length > 1 && (@@anim_cache.length > ANIM_CACHE_LIMIT || @@anim_cache_bytes > ANIM_CACHE_MAX_BYTES)
+        old_key = @@anim_cache.shift
+        old_bmp = @@anim_cache_map.delete(old_key)
+        if old_bmp && !old_bmp.disposed?
+          @@anim_cache_bytes -= old_bmp.width * old_bmp.height * 4
+          old_bmp.dispose
+        end
+      end
+    end
+    return bmp
+  end
 
   def initialize(animation,user,target,scene=nil,oppMove=false,inEditor=false)
     @animation     = animation
@@ -728,11 +776,19 @@ class PBAnimationPlayerX
   end
 
   def initializeSprites
+    # Only allocate the exact number of cel sprites this animation actually uses (instead of 60)
+    needed = 2
+    if @animation
+      @animation.each do |fr|
+        needed = fr.length if fr && fr.length > needed
+      end
+    end
+    @max_sprites = (needed > MAX_SPRITES) ? MAX_SPRITES : needed
     # Create animation sprites (0=user's sprite, 1=target's sprite)
     @animsprites  = []
     @animsprites[0] = @usersprite
     @animsprites[1] = @targetsprite
-    for i in 2...MAX_SPRITES
+    for i in 2...@max_sprites
       @animsprites[i] = Sprite.new(@viewport)
       @animsprites[i].bitmap  = nil
       @animsprites[i].visible = false
@@ -770,8 +826,8 @@ class PBAnimationPlayerX
   end
 
   def dispose
-    @animbitmap.dispose if @animbitmap
-    for i in 2...MAX_SPRITES
+    @animbitmap = nil # Retained in PBAnimationPlayerX LRU cache
+    for i in 2...@max_sprites
       @animsprites[i].dispose if @animsprites[i]
     end
     @bgGraphic.dispose
@@ -801,16 +857,14 @@ class PBAnimationPlayerX
     if animFrame >= @animation.length
       @frame = (@looping) ? 0 : -1
       if @frame<0
-        @animbitmap.dispose if @animbitmap
-        @animbitmap = nil
+        @animbitmap = nil # Retained in PBAnimationPlayerX LRU cache
         return
       end
     end
     # Load the animation's spritesheet and assign it to all the sprites.
     if !@animbitmap || @animbitmap.disposed?
-      @animbitmap = AnimatedBitmap.new("Graphics/Animations/"+@animation.graphic,
-         @animation.hue).deanimate
-      for i in 0...MAX_SPRITES
+      @animbitmap = PBAnimationPlayerX.fetch_anim_bitmap(@animation.graphic, @animation.hue)
+      for i in 2...@max_sprites
         @animsprites[i].bitmap = @animbitmap if @animsprites[i]
       end
     end
@@ -824,7 +878,7 @@ class PBAnimationPlayerX
     if @framesPerTick==1 || (@frame%@framesPerTick)==0
       thisframe = @animation[animFrame]
       # Make all cel sprites invisible
-      for i in 0...MAX_SPRITES
+      for i in 0...@max_sprites
         @animsprites[i].visible = false if @animsprites[i]
       end
       # Set each cel sprite acoordingly

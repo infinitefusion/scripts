@@ -121,13 +121,15 @@ class AnimatedBitmap
 
     destination_rect = Rect.new(0, 0, new_width, new_height)
     source_rect = Rect.new(0, 0, @bitmap.bitmap.width, @bitmap.bitmap.height)
+    old_bitmap = @bitmap.bitmap
     new_bitmap = Bitmap.new(new_width, new_height)
     new_bitmap.stretch_blt(
       destination_rect,
-      @bitmap.bitmap,
+      old_bitmap,
       source_rect
     )
     @bitmap.bitmap = new_bitmap
+    old_bitmap.dispose if old_bitmap && !old_bitmap.disposed?
   end
 
   def mirror

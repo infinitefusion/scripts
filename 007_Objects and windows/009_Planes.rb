@@ -24,8 +24,23 @@ class LargePlane < Plane
     @__bitmap=nil
     @__visible=true
     @__sprite.visible=false
+    @__batching=false
+    @__dirty=false
     @borderX=0
     @borderY=0
+  end
+
+  def begin_update
+    @__batching = true
+    @__dirty = false
+  end
+
+  def end_update
+    @__batching = false
+    if @__dirty
+      @__dirty = false
+      refresh
+    end
   end
 
   def disposed?
@@ -49,13 +64,21 @@ class LargePlane < Plane
   def ox=(value);
     return if @__ox==value
     @__ox = value
-    refresh
+    if @__batching
+      @__dirty = true
+    else
+      refresh
+    end
   end
 
   def oy=(value);
     return if @__oy==value
     @__oy = value
-    refresh
+    if @__batching
+      @__dirty = true
+    else
+      refresh
+    end
   end
 
   def bitmap
@@ -92,13 +115,21 @@ class LargePlane < Plane
   def zoom_x=(v);
     return if @__sprite.zoom_x==v
     @__sprite.zoom_x = v
-    refresh
+    if @__batching
+      @__dirty = true
+    else
+      refresh
+    end
   end
 
   def zoom_y=(v);
     return if @__sprite.zoom_y==v
     @__sprite.zoom_y = v
-    refresh
+    if @__batching
+      @__dirty = true
+    else
+      refresh
+    end
   end
 
   def opacity=(v); @__sprite.opacity=(v); end
@@ -165,18 +196,37 @@ end
 class ColoredPlane < LargePlane
   def initialize(color,viewport=nil)
     super(viewport)
-    self.bitmap=Bitmap.new(32,32)
-    setPlaneColor(color)
+    @plane_color = color
+    @__bitmap = Bitmap.new(1, 1)
+    @__bitmap.set_pixel(0, 0, color)
+    @__sprite.bitmap = @__bitmap
+    @__sprite.zoom_x = Graphics.width.to_f
+    @__sprite.zoom_y = Graphics.height.to_f
+    @__sprite.visible = true
   end
 
   def dispose
-    self.bitmap.dispose if self.bitmap
-    super
+    if !@__disposed
+      @__bitmap.dispose if @__bitmap && !@__bitmap.disposed?
+      @__bitmap = nil
+      @__sprite.dispose if @__sprite && !@__sprite.disposed?
+      @__sprite = nil
+      @__disposed = true
+    end
   end
 
   def setPlaneColor(value)
-    self.bitmap.fill_rect(0,0,self.bitmap.width,self.bitmap.height,value)
-    self.refresh
+    @plane_color = value
+    if @__bitmap && !@__bitmap.disposed?
+      @__bitmap.set_pixel(0, 0, value)
+    end
+  end
+
+  def refresh
+    return if @__disposed || !@__sprite
+    @__sprite.visible = (@__visible && !@__bitmap.nil?)
+    @__sprite.zoom_x = (Graphics.width + @borderX).to_f
+    @__sprite.zoom_y = (Graphics.height + @borderY).to_f
   end
 end
 
