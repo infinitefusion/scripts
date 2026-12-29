@@ -159,6 +159,7 @@ class Sprite_Player < Sprite_Character
       @hair.adjust_layer if @hair
       @bicycle.adjust_layer if @bicycle
     end
+    @reflection.update if @reflection
   end
 
   def dispose
@@ -176,6 +177,17 @@ class Sprite_Player < Sprite_Character
     rescue
       return nil
     end
+  end
+
+  def reflection_layers
+    layers = []
+    layers << @surfbase.sprite if @surfbase
+    layers << @bicycle.sprite if @bicycle
+    layers << self
+    layers << @hair.sprite if @hair
+    layers << @hat2.sprite if @hat2
+    layers << @hat.sprite if @hat
+    return layers.compact
   end
 end
 

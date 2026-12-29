@@ -298,7 +298,7 @@ class Sprite_Character < RPG::Sprite
       animation(animation, true)
       @character.animation_id = 0
     end
-    @reflection.update if @reflection
+    @reflection.update if @reflection && !is_a?(Sprite_Player)
     @surfbase.update if @surfbase
   end
 end

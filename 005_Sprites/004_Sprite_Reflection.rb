@@ -12,6 +12,8 @@ class Sprite_Reflection
   SURF_Y_SHIFT = 24
   OW_POKEMON_SWIMMING_Y_SHIFT = 32
   OPACITY = 0.5
+  LAYER_PADDING = 32
+
   def initialize(parent_sprite, viewport = nil)
     @parent_sprite = parent_sprite
     @sprites = []
@@ -68,14 +70,23 @@ class Sprite_Reflection
       y -= OW_POKEMON_SWIMMING_Y_SHIFT * TilemapRenderer::ZOOM_Y
     end
 
-    src    = @parent_sprite.src_rect
-    width  = src.width
-    height = src.height
+    src = @parent_sprite.src_rect
+    if @parent_sprite.respond_to?(:reflection_layers)
+      bitmap  = compose_layers
+      region  = bitmap.rect
+      padding = LAYER_PADDING
+    else
+      bitmap  = @parent_sprite.bitmap
+      region  = src
+      padding = 0
+    end
+    width  = region.width
+    height = region.height
 
-    sprite_x = x + ((width / 2) * TilemapRenderer::ZOOM_X)
-    sprite_y = y + ((height + (height / 2)) * TilemapRenderer::ZOOM_Y)
+    sprite_x = x + ((src.width / 2) * TilemapRenderer::ZOOM_X)
+    sprite_y = y + ((src.height + (src.height / 2)) * TilemapRenderer::ZOOM_Y)
     ox = width / 2
-    oy = (height / 2) - 2   # Hard-coded 2 pixel shift up
+    oy = (src.height / 2) - 2 + padding   # Hard-coded 2 pixel shift up
     oy -= event.bob_height * 2
     z = @parent_sprite.groundY - (Graphics.height / 2)
     z -= 1000   # Still water is -2000, map is 0 and above
@@ -93,8 +104,8 @@ class Sprite_Reflection
     bands.each_with_index do |(from_feet, band_height, alpha), i|
       top = height - from_feet - band_height   # Row within the frame
       sprite = @sprites[i]
-      sprite.bitmap = @parent_sprite.bitmap
-      sprite.src_rect.set(src.x, src.y + top, width, band_height)
+      sprite.bitmap = bitmap
+      sprite.src_rect.set(region.x, region.y + top, width, band_height)
       sprite.x      = sprite_x
       sprite.y      = sprite_y
       sprite.ox     = ox
@@ -124,6 +135,28 @@ class Sprite_Reflection
   def dispose_sprites
     @sprites.each { |sprite| sprite.dispose if !sprite.disposed? }
     @sprites.clear
+    @canvas.dispose if @canvas && !@canvas.disposed?
+    @canvas = nil
+  end
+
+  # Draws the player and everything worn or ridden into a single bitmap
+  def compose_layers
+    src = @parent_sprite.src_rect
+    w = src.width + (LAYER_PADDING * 2)
+    h = src.height + LAYER_PADDING   # No padding below the feet
+    if !@canvas || @canvas.width != w || @canvas.height != h
+      @canvas.dispose if @canvas
+      @canvas = Bitmap.new(w, h)
+    end
+    @canvas.clear
+    @parent_sprite.reflection_layers.each do |layer|
+      next if layer.disposed? || !layer.bitmap || layer.bitmap.disposed?
+      next if !layer.visible || layer.opacity == 0
+      dx = (layer.x - @parent_sprite.x) / TilemapRenderer::ZOOM_X + @parent_sprite.ox - layer.ox
+      dy = (layer.y - @parent_sprite.y) / TilemapRenderer::ZOOM_Y + @parent_sprite.oy - layer.oy
+      @canvas.blt(LAYER_PADDING + dx.round, LAYER_PADDING + dy.round, layer.bitmap, layer.src_rect)
+    end
+    return @canvas
   end
 
   # Returns [distance from the feet, band height, opacity multiplier] for each
