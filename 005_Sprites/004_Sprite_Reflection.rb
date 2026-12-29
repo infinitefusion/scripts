@@ -11,7 +11,7 @@ class Sprite_Reflection
   FADE_STEP   = 2    # Height of each fade band (smaller = smoother, more sprites)
   SURF_Y_SHIFT = 24
   OW_POKEMON_SWIMMING_Y_SHIFT = 32
-
+  OPACITY = 0.5
   def initialize(parent_sprite, viewport = nil)
     @parent_sprite = parent_sprite
     @sprites = []
@@ -108,12 +108,12 @@ class Sprite_Reflection
       if @height > 0
         @color_bridge ||= Color.new(48, 96, 160, 255)   # Dark still water
         sprite.color   = @color_bridge
-        sprite.opacity = @parent_sprite.opacity * alpha
+        sprite.opacity = @parent_sprite.opacity * alpha * OPACITY
         sprite.visible = !Settings::TIME_SHADING   # Can't time-tone a colored sprite
       else
         @color_water ||= Color.new(224, 224, 224, 96)
         sprite.color   = @color_water
-        sprite.opacity = @parent_sprite.opacity * 3 * alpha / 4
+        sprite.opacity = @parent_sprite.opacity * 3 * alpha * OPACITY / 4
         sprite.visible = true
       end
     end
