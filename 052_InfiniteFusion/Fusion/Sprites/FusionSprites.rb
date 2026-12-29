@@ -499,22 +499,138 @@ end
 #   return alt_sprites
 # end
 
-def map_alt_sprite_letters_for_pokemon(spriteName)
-  alt_sprites = {}
-
-  File.foreach(Settings::CREDITS_FILE_PATH) do |line|
-    row = line.strip.split(',')
-    sprite_name = row[0]
-    next unless sprite_name.start_with?(spriteName)
-    suffix = sprite_name[spriteName.length..-1] || ""
-    if suffix.empty?
-      alt_sprites[""] = row[2]
+def _csv_lower_bound_key(file, file_size, target)
+  low = 0
+  high = file_size
+  while low < high
+    mid = (low + high) >> 1
+    file.seek(mid)
+    file.gets if mid > 0
+    line = file.gets
+    while line && (line.start_with?('"') || line.strip.empty?)
+      line = file.gets
+    end
+    if !line
+      high = mid
       next
     end
-    # only accept letter-based suffixes: a, b, aa, ab, etc.
-    next unless suffix.match?(/\A[a-zA-Z]+\z/)
+    comma_idx = line.index(',')
+    key = comma_idx ? line[0, comma_idx] : line.strip
+    if key < target
+      low = file.pos
+    else
+      high = mid
+    end
+  end
+  # Rewind to the start of the line containing `low` (handles arbitrary line lengths)
+  if low > 0
+    pos = low
+    while pos > 0
+      step = [pos, 512].min
+      pos -= step
+      file.seek(pos)
+      chunk = file.read(step)
+      nl = chunk.rindex("\n")
+      if nl
+        low = pos + nl + 1
+        break
+      end
+      low = 0 if pos == 0
+    end
+  end
+  file.seek(low)
+  loop do
+    pos = file.pos
+    line = file.gets
+    return file_size if !line
+    next if line.start_with?('"') || line.strip.empty?
+    comma_idx = line.index(',')
+    key = comma_idx ? line[0, comma_idx] : line.strip
+    return pos if key >= target
+  end
+end
 
-    alt_sprites[suffix] = row[2]
+def _scan_credits_prefix(file, spriteName, alt_sprites, prefix_target)
+  file.each_line do |line|
+    next if line.start_with?('"')
+    row = line.strip.split(',')
+    key = row[0]
+    next if !key || key.empty?
+    break if key >= prefix_target && !key.start_with?(spriteName)
+    if key.start_with?(spriteName)
+      suffix = key[spriteName.length..-1] || ""
+      if suffix.empty?
+        alt_sprites[""] = row[2]
+      elsif suffix =~ /\A[a-zA-Z]+\z/
+        alt_sprites[suffix] = row[2]
+      end
+    elsif key > prefix_target
+      break
+    end
+  end
+end
+
+def map_alt_sprite_letters_for_pokemon(spriteName)
+  spriteName = spriteName.to_s
+  path = Settings::CREDITS_FILE_PATH
+  return {} if spriteName.empty? || !File.exist?(path)
+
+  stat = File.stat(path)
+  file_sig = [path, stat.size, stat.mtime.to_i]
+  if $__credits_lru_sig != file_sig
+    $__credits_lru_sig = file_sig
+    $__credits_lru_map = {}
+    $__credits_lru_order = []
+  end
+
+  if $__credits_lru_map.key?(spriteName)
+    $__credits_lru_order.delete(spriteName)
+    $__credits_lru_order.push(spriteName)
+    return $__credits_lru_map[spriteName].dup
+  end
+
+  alt_sprites = {}
+  if stat.size >= 200_000
+    File.open(path, "rb") do |f|
+      # Exact base entry sits at key == spriteName
+      pos_e = _csv_lower_bound_key(f, stat.size, spriteName)
+      f.seek(pos_e)
+      line = f.gets
+      if line && !line.start_with?('"')
+        row = line.strip.split(',')
+        if row[0] == spriteName
+          alt_sprites[""] = row[2]
+        end
+      end
+      # Uppercase alt suffixes: spriteName + 'A'..'Z'
+      pos_u = _csv_lower_bound_key(f, stat.size, spriteName + "A")
+      f.seek(pos_u)
+      _scan_credits_prefix(f, spriteName, alt_sprites, spriteName + "[")
+      # Lowercase alt suffixes: spriteName + 'a'..'z'
+      pos_l = _csv_lower_bound_key(f, stat.size, spriteName + "a")
+      f.seek(pos_l)
+      _scan_credits_prefix(f, spriteName, alt_sprites, spriteName + "{")
+    end
+  else
+    File.foreach(path) do |line|
+      row = line.strip.split(',')
+      sprite_name = row[0]
+      next unless sprite_name && sprite_name.start_with?(spriteName)
+      suffix = sprite_name[spriteName.length..-1] || ""
+      if suffix.empty?
+        alt_sprites[""] = row[2]
+        next
+      end
+      next unless suffix =~ /\A[a-zA-Z]+\z/
+      alt_sprites[suffix] = row[2]
+    end
+  end
+
+  $__credits_lru_map[spriteName] = alt_sprites.dup
+  $__credits_lru_order.push(spriteName)
+  if $__credits_lru_order.length > 64
+    evict = $__credits_lru_order.shift
+    $__credits_lru_map.delete(evict)
   end
 
   alt_sprites
