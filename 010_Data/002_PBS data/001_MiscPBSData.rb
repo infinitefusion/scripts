@@ -17,6 +17,7 @@ def pbClearData
     $PokemonTemp.phoneData             = nil
     $PokemonTemp.speciesShadowMovesets = nil
     $PokemonTemp.regionalDexes         = nil
+    $PokemonTemp.battleAnims.close if $PokemonTemp.battleAnims.respond_to?(:close)
     $PokemonTemp.battleAnims           = nil
     $PokemonTemp.moveToAnim            = nil
     $PokemonTemp.mapInfos              = nil
@@ -75,13 +76,109 @@ def pbLoadRegionalDexes
 end
 
 #===============================================================================
+# Lazy on-demand battle animations loader (avoids 12 MB Marshal.load freeze).
+#===============================================================================
+class LazyPBAnimations
+  include Enumerable
+  attr_accessor :selected
+
+  CACHE_MAX = 64
+
+  def initialize(index_data, chunks_path)
+    @chunks_path = chunks_path
+    @offsets     = index_data[:offsets] || []
+    @common      = index_data[:common] || {}
+    @length      = index_data[:length] || @offsets.length
+    @selected    = index_data[:selected] || 0
+    @cache       = {}
+    @overrides   = {}
+    @file        = nil
+  end
+
+  def length
+    return @length
+  end
+  alias size length
+
+  def [](i)
+    return nil if i.nil?
+    i += @length if i < 0
+    return nil if i < 0 || i >= @length
+    return @overrides[i] if @overrides.key?(i)
+    if @cache.key?(i)
+      val = @cache.delete(i)
+      @cache[i] = val
+      return val
+    end
+    span = @offsets[i]
+    return nil unless span
+    anim = load_chunk(span[0], span[1])
+    @cache.shift if @cache.size >= CACHE_MAX
+    @cache[i] = anim
+    return anim
+  end
+
+  def []=(i, value)
+    @overrides[i] = value
+    @cache.delete(i)
+    @length = i + 1 if i >= @length
+  end
+
+  def find_common(full_name)
+    idx = @common[full_name]
+    return nil unless idx
+    return self[idx]
+  end
+
+  def each
+    if !block_given?
+      return enum_for(:each) if respond_to?(:enum_for)
+      return nil
+    end
+    i = 0
+    while i < @length
+      yield self[i]
+      i += 1
+    end
+  end
+
+  def array
+    return Array.new(@length) { |i| self[i] }
+  end
+
+  def close
+    if @file && !@file.closed?
+      @file.close
+    end
+    @file = nil
+  end
+
+  private
+
+  def load_chunk(offset, len)
+    @file = File.open(@chunks_path, "rb") if !@file || @file.closed?
+    @file.seek(offset)
+    return Marshal.load(@file.read(len))
+  end
+end
+
+#===============================================================================
 # Methods relating to battle animations data.
 #===============================================================================
 def pbLoadBattleAnimations
   $PokemonTemp = PokemonTemp.new if !$PokemonTemp
   if !$PokemonTemp.battleAnims
-    if pbRgssExists?("Data/PkmnAnimations.rxdata")
-      $PokemonTemp.battleAnims = load_data("Data/PkmnAnimations.rxdata")
+    idx_path    = "Data/PkmnAnimations_index.rxdata"
+    chunks_path = "Data/PkmnAnimations_chunks.bin"
+    raw_path    = "Data/PkmnAnimations.rxdata"
+    if File.exist?(idx_path) && File.exist?(chunks_path)
+      index_data = File.open(idx_path, "rb") { |f| Marshal.load(f) }
+      if index_data.is_a?(Hash) && (!File.exist?(raw_path) || index_data[:src_size] == File.size(raw_path))
+        $PokemonTemp.battleAnims = LazyPBAnimations.new(index_data, chunks_path)
+      end
+    end
+    if !$PokemonTemp.battleAnims && pbRgssExists?(raw_path)
+      $PokemonTemp.battleAnims = load_data(raw_path)
     end
   end
   return $PokemonTemp.battleAnims
