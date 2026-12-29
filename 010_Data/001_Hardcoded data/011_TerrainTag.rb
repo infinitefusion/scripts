@@ -270,7 +270,7 @@ GameData::TerrainTag.register({
                                 :id_number => 16,
                                 :battle_environment => :Puddle,
                                 :land_wild_encounters => true,
-                                :shows_reflections => true
+                                #:shows_reflections => true
                               })
 
 GameData::TerrainTag.register({
