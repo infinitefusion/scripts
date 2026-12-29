@@ -446,14 +446,130 @@ class PokemonPokedexInfo_Scene
     return customEntry
   end
 
+  @@custom_dex_cache = {}
+  @@custom_dex_cache_sig = nil
+  @@custom_dex_idx_info = nil
+  CUSTOM_DEX_CACHE_MAX = 32
+
+  def _resolve_custom_dex_index(dex_path, dex_size, dex_mtime)
+    sig = [dex_path, dex_size, dex_mtime]
+    if @@custom_dex_cache_sig != sig
+      @@custom_dex_cache.clear
+      @@custom_dex_cache_sig = sig
+      @@custom_dex_idx_info = nil
+    end
+    return @@custom_dex_idx_info unless @@custom_dex_idx_info.nil?
+
+    idx_path = File.join(File.dirname(dex_path), "dex_idx.bin")
+    if File.exist?(idx_path)
+      idx_size = File.size(idx_path)
+      File.open(idx_path, "rb") do |f|
+        header = f.gets
+        if header && header[0, 8] == "#DEXIDX "
+          recorded_size = header[8, header.length - 8].to_i
+          if recorded_size == dex_size
+            @@custom_dex_idx_info = [idx_path, f.pos, idx_size]
+            return @@custom_dex_idx_info
+          end
+        end
+      end
+    end
+    @@custom_dex_idx_info = false
+    return false
+  end
+
+  def _lookup_custom_dex_indexed(idx_path, data_start, idx_size, dex_path, target_bin)
+    spans = []
+    File.open(idx_path, "rb") do |f|
+      lo = data_start
+      hi = idx_size
+      while lo < hi
+        mid = (lo + hi) >> 1
+        if mid > data_start
+          f.seek(mid - 1)
+          f.gets
+        else
+          f.seek(data_start)
+        end
+        line = f.gets
+        if !line
+          hi = mid
+          next
+        end
+        tab = line.index("\t")
+        key = tab ? line[0, tab] : line.chomp
+        if key < target_bin
+          lo = f.pos
+        else
+          hi = mid
+        end
+      end
+
+      if lo > data_start
+        f.seek(lo - 1)
+        f.gets
+      else
+        f.seek(data_start)
+      end
+
+      while (line = f.gets)
+        parts = line.chomp.split("\t")
+        key = parts[0]
+        break if !key || key > target_bin
+        if key == target_bin && parts.length >= 3
+          spans << [parts[1].to_i, parts[2].to_i]
+        end
+      end
+    end
+
+    return nil if spans.empty?
+
+    results = []
+    File.open(dex_path, "rb") do |df|
+      spans.each do |off, len|
+        df.seek(off)
+        slice = df.read(len)
+        next unless slice
+        slice.force_encoding("UTF-8") if slice.respond_to?(:force_encoding)
+        entry = HTTPLite::JSON.parse(slice)
+        results << [entry["entry"], entry["author"]] if entry
+      end
+    end
+    return results.empty? ? nil : results
+  end
+
   def getCustomDexEntry(pif_sprite)
     sprite = pif_sprite.to_filename()
-    json_data = File.read(Settings::CUSTOM_DEX_ENTRIES_PATH)
-    parsed_data = HTTPLite::JSON.parse(json_data)
+    return nil if !sprite || sprite.empty?
+    dex_path = Settings::CUSTOM_DEX_ENTRIES_PATH
+    return nil unless File.exist?(dex_path)
 
-    entries = parsed_data.select { |entry| entry["sprite"] == sprite }
-    if entries.any?
-      return entries.map { |entry| [entry["entry"], entry["author"]] }
+    st = File.stat(dex_path)
+    idx_info = _resolve_custom_dex_index(dex_path, st.size, st.mtime.to_i)
+
+    if @@custom_dex_cache.key?(sprite)
+      cached = @@custom_dex_cache.delete(sprite)
+      @@custom_dex_cache[sprite] = cached
+      return cached ? cached.map { |e| [e[0], e[1]] } : nil
+    end
+
+    result = nil
+    if idx_info
+      target_bin = sprite.to_s.dup
+      target_bin.force_encoding("ASCII-8BIT") if target_bin.respond_to?(:force_encoding)
+      result = _lookup_custom_dex_indexed(idx_info[0], idx_info[1], idx_info[2], dex_path, target_bin)
+    else
+      json_data = File.read(dex_path)
+      parsed_data = HTTPLite::JSON.parse(json_data)
+      entries = parsed_data.select { |entry| entry["sprite"] == sprite }
+      result = entries.any? ? entries.map { |entry| [entry["entry"], entry["author"]] } : nil
+    end
+
+    @@custom_dex_cache.shift if @@custom_dex_cache.size >= CUSTOM_DEX_CACHE_MAX
+    @@custom_dex_cache[sprite] = result
+
+    if result
+      return result.map { |e| [e[0], e[1]] }
     else
       echoln "No custom entry found for sprite " + sprite.to_s
       return nil
