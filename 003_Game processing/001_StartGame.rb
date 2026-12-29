@@ -11,7 +11,7 @@ module Game
     $data_tilesets = load_data('Data/Tilesets.rxdata')
     $data_common_events = load_data('Data/CommonEvents.rxdata')
     $data_system = load_data('Data/System.rxdata')
-    pbLoadBattleAnimations
+    # Battle animations (Data/PkmnAnimations.rxdata) are lazy-loaded on demand by pbLoadBattleAnimations
     load_sprites_list_caches()
     $updated_spritesheets = load_updated_spritesheets()
     GameData.load_all
@@ -33,15 +33,34 @@ module Game
   end
 
   def self.load_sprites_list_caches()
-    self.load_custom_sprites_list_cache() if File.exists?(Settings::CUSTOM_SPRITES_FILE_PATH)
-    self.load_base_sprites_list_cache() if File.exists?(Settings::BASE_SPRITES_FILE_PATH)
+    if File.exist?(Settings::CUSTOM_SPRITES_FILE_PATH) || File.exist?("#{Settings::CUSTOM_SPRITES_FILE_PATH}.rxdata")
+      self.load_custom_sprites_list_cache()
+    end
+    if File.exist?(Settings::BASE_SPRITES_FILE_PATH) || File.exist?("#{Settings::BASE_SPRITES_FILE_PATH}.rxdata")
+      self.load_base_sprites_list_cache()
+    end
   end
 
   def self.load_custom_sprites_list_cache()
     return if !$game_temp.custom_sprites_list.keys.empty? #only load once at loadup
+    txt_path = Settings::CUSTOM_SPRITES_FILE_PATH
+    cache_path = "#{txt_path}.rxdata"
+    if File.exist?(cache_path) && (!File.exist?(txt_path) || File.mtime(cache_path) >= File.mtime(txt_path))
+      begin
+        cached = load_data(cache_path)
+        if cached.is_a?(Hash)
+          echoln "loading prebuilt custom sprites cache"
+          $game_temp.custom_sprites_list = cached
+          echoln "custom sprites loaded"
+          return
+        end
+      rescue
+      end
+    end
+    return unless File.exist?(txt_path)
     echoln "loading custom sprites cache"
     sprite_index = {}
-    File.foreach(Settings::CUSTOM_SPRITES_FILE_PATH) do |line|
+    File.foreach(txt_path) do |line|
       filename = line.strip
       next unless filename =~ /^(\d+)\.(\d+)([a-zA-Z]*)\.png$/  # Regex: Captures the numbers and any trailing letters
 
@@ -59,6 +78,10 @@ module Game
       end
     end
     $game_temp.custom_sprites_list = sprite_index
+    begin
+      File.open(cache_path, "wb") { |f| Marshal.dump(sprite_index, f) }
+    rescue
+    end
     echoln "custom sprites loaded"
   end
 
@@ -68,9 +91,24 @@ module Game
   #
   def self.load_base_sprites_list_cache()
     return if !$game_temp.base_sprites_list.keys.empty? #only load once at loadup
+    txt_path = Settings::BASE_SPRITES_FILE_PATH
+    cache_path = "#{txt_path}.rxdata"
+    if File.exist?(cache_path) && (!File.exist?(txt_path) || File.mtime(cache_path) >= File.mtime(txt_path))
+      begin
+        cached = load_data(cache_path)
+        if cached.is_a?(Hash)
+          echoln "loading prebuilt base sprites cache"
+          $game_temp.base_sprites_list = cached
+          echoln "base sprites loaded"
+          return
+        end
+      rescue
+      end
+    end
+    return unless File.exist?(txt_path)
     echoln "loading base sprites cache"
     sprite_index = {}
-    File.foreach(Settings::BASE_SPRITES_FILE_PATH) do |line|
+    File.foreach(txt_path) do |line|
       filename = line.strip
       next unless filename =~ /^(\d+)([a-zA-Z]*)\.png$/  # Regex: Captures the numbers and any trailing letters
 
@@ -87,7 +125,11 @@ module Game
       end
     end
     $game_temp.base_sprites_list = sprite_index
-    echoln "custom sprites loaded"
+    begin
+      File.open(cache_path, "wb") { |f| Marshal.dump(sprite_index, f) }
+    rescue
+    end
+    echoln "base sprites loaded"
   end
 
   #
