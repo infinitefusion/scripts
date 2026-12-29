@@ -74,7 +74,7 @@ class CompletedQuestMode < QuestCategory
     super(_INTL("Completed Quests"), _INTL("Completed"))
   end
   def button_path
-    return "Graphics/Pictures/eqi/quest_button_complete"
+    return "Graphics/Pictures/EQI/quest_button_complete"
   end
 
   def filter_quests(all_quests)
@@ -93,7 +93,7 @@ class MainQuestMode < QuestCategory
   end
 
   def button_path
-    return "Graphics/Pictures/eqi/quest_button_main"
+    return "Graphics/Pictures/EQI/quest_button_main"
   end
   def filter_quests(all_quests)
     return all_quests.select { |q| !q.completed && q.type == :MAIN_QUEST }
@@ -110,7 +110,7 @@ class SideQuestMode < QuestCategory
   end
 
   def button_path
-    return "Graphics/Pictures/eqi/quest_button_side"
+    return "Graphics/Pictures/EQI/quest_button_side"
   end
 
   def filter_quests(all_quests)
@@ -262,7 +262,7 @@ class Questlog
   end
 
   def create_mode_buttons
-    default_button_path = "Graphics/Pictures/eqi/quest_button"
+    default_button_path = "Graphics/Pictures/EQI/quest_button"
     @modes.size.times do |i|
       @sprites["btn#{i}"] = IconSprite.new(0, 0, @viewport)
       button_path = @modes[i].button_path

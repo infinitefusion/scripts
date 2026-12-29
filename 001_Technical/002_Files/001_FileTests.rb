@@ -125,6 +125,7 @@ def pbResolveBitmap(x)
   filename = nil
   RTP.eachPathFor(noext) { |path|
     filename = pbTryString(path+".png") if !filename
+    filename = pbTryString(path+".PNG") if !filename
     filename = pbTryString(path+".gif") if !filename
     filename = pbTryString(path+".dat") if !filename
   }
@@ -316,9 +317,13 @@ end
 # encrypted archives.
 def pbGetFileChar(file)
   canon_file = canonicalize(file)
-  if !safeExists?("./Game.rgssad")
-    return nil if !safeExists?(canon_file)
+  $__has_rgssad = safeExists?("./Game.rgssad") if $__has_rgssad.nil?
+  if !$__has_rgssad
     return nil if file.last == '/'   # Is a directory
+    if canon_file[/\A[\x20-\x7E]*\z/]
+      return (FileTest.file?(canon_file) && FileTest.size?(canon_file)) ? "1" : nil
+    end
+    return nil if !safeExists?(canon_file)
     begin
       File.open(canon_file, "rb") { |f| return f.read(1) }   # read one byte
     rescue Errno::ENOENT, Errno::EINVAL, Errno::EACCES, Errno::EISDIR

@@ -117,7 +117,7 @@ def pbRepositionMessageWindow(msgwindow, linecount = 2)
   msgwindow.y = (Graphics.height) - (msgwindow.height)
   in_battle = $game_temp && $game_temp.in_battle && !$scene.respond_to?("update_basic")
   if $PokemonTemp.speechbubble_bubble == 4
-    msgwindow.setSkin("Graphics/windowskins/frlgtextskin")
+    msgwindow.setSkin("Graphics/Windowskins/frlgtextskin")
     msgwindow.width = $PokemonTemp.speechbubble_fixed_w || 400
     msgwindow.height = $PokemonTemp.speechbubble_fixed_h || 100
     unless $PokemonTemp.speechbubble_fixed_anchor
@@ -134,11 +134,11 @@ def pbRepositionMessageWindow(msgwindow, linecount = 2)
       msgwindow.y = (Graphics.height / 2) - (msgwindow.height / 2)
     when 2
       if $PokemonTemp.speechbubble_bubble == 1 || $PokemonTemp.speechbubble_bubble == 3
-        msgwindow.setSkin("Graphics/windowskins/frlgtextskin")
+        msgwindow.setSkin("Graphics/Windowskins/frlgtextskin")
         msgwindow.height = 100
         msgwindow.width = 400
       elsif $PokemonTemp.speechbubble_bubble == 2
-        msgwindow.setSkin("Graphics/windowskins/frlgtextskin")
+        msgwindow.setSkin("Graphics/Windowskins/frlgtextskin")
         msgwindow.height = 102
         msgwindow.width = Graphics.width
         if ($game_player.direction == DIRECTION_UP && !$PokemonTemp.speechbubble_alwaysDown) || $PokemonTemp.speechbubble_alwaysUp
