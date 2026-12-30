@@ -78,6 +78,7 @@ def sortCustomBattlers()
   alreadyExists = {}
   Dir.foreach(Settings::CUSTOM_SPRITES_TO_IMPORT_FOLDER) do |filename|
     next if filename == '.' or filename == '..'
+    next if filename[0, 2] == '._'
     next if !filename.end_with?(".png")
     split_name = filename.split('.')
 
