@@ -230,12 +230,14 @@ class GenOneStyle
     @sprites["selector"].opacity = 0
 
     @sprites["poke"] = Sprite.new(@viewport)
-    @sprites["poke"].bitmap = @spriteLoader.load_base_sprite(random_fusion_body).bitmap
+    body_sprite = @spriteLoader.load_base_sprite(random_fusion_body)
+    @sprites["poke"].bitmap = body_sprite.bitmap if body_sprite
     @sprites["poke"].x = 400
     @sprites["poke"].y = 100
 
     @sprites["2poke"] = Sprite.new(@viewport)
-    @sprites["2poke"].bitmap = @spriteLoader.load_base_sprite(random_fusion_head).bitmap
+    head_sprite = @spriteLoader.load_base_sprite(random_fusion_head)
+    @sprites["2poke"].bitmap = head_sprite.bitmap if head_sprite
     @sprites["2poke"].x = -150
     @sprites["2poke"].y = 100
 
@@ -418,8 +420,10 @@ class GenOneStyle
       @prevPoke1 = random_fusion_body
       @prevPoke2 = random_fusion_head
 
-      @sprites["poke"].bitmap = @spriteLoader.load_base_sprite(random_fusion_body).bitmap
-      @sprites["2poke"].bitmap = @spriteLoader.load_base_sprite(random_fusion_head).bitmap
+      body_sprite = @spriteLoader.load_base_sprite(random_fusion_body)
+      @sprites["poke"].bitmap = body_sprite.bitmap if body_sprite
+      head_sprite = @spriteLoader.load_base_sprite(random_fusion_head)
+      @sprites["2poke"].bitmap = head_sprite.bitmap if head_sprite
 
       wait(150)
       fusedPoke = @spriteLoader.load_random_alt_for_pif_sprite(random_fusion)
