@@ -265,7 +265,17 @@ Events.onMapChanging += proc { |_sender, e|
 }
 
 def clearOverworldPokemon
-  return unless $game_map&.events
+  return unless $game_map && $game_map.events
+  has_ow = $PokemonTemp && $PokemonTemp.overworld_pokemon_on_map && !$PokemonTemp.overworld_pokemon_on_map.empty?
+  has_temp = $PokemonTemp && $PokemonTemp.respond_to?(:tempEvents) && $PokemonTemp.tempEvents && !$PokemonTemp.tempEvents.empty?
+  ow_enabled = $PokemonSystem && $PokemonSystem.overworld_encounters
+  if !has_ow && !has_temp && !ow_enabled
+    if $PokemonTemp
+      $PokemonTemp.overworld_wild_battle_triggered = false
+      $PokemonTemp.overworld_wild_battle_participants = []
+    end
+    return
+  end
   echoln "Clearing Overworld Pokemon"
   $game_map.events.clone.each do |id, event|
     if event.is_a?(DynamicOverworldPokemonEvent)
