@@ -451,9 +451,9 @@ class AnimationCanvas < Sprite
     @playingframe=0
     @player=nil
     @battle=MiniBattle.new
-    @user=AnimatedBitmap.new("Graphics/Pictures/testback").deanimate
-    @target=AnimatedBitmap.new("Graphics/Pictures/testfront").deanimate
-    @testscreen=AnimatedBitmap.new("Graphics/Pictures/testscreen")
+    @user=AnimatedBitmap.new("Graphics/Pictures/testback.PNG").deanimate
+    @target=AnimatedBitmap.new("Graphics/Pictures/testfront.PNG").deanimate
+    @testscreen=AnimatedBitmap.new("Graphics/Pictures/testscreen.PNG")
     self.bitmap=@testscreen.bitmap
     for i in 0...PBAnimation::MAX_SPRITES
       @lastframesprites[i]=SpriteFrame.new(i,@celsprites[i],viewport,true)

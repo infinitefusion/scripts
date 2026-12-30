@@ -50,7 +50,7 @@ class PokemonHatView
     @sprites["uparrow"].visible=true
 
 
-    @sprites["downarrow"] = AnimatedSprite.new("Graphics/Pictures/downarrow", 8, 28, 40, 2, @viewport)
+    @sprites["downarrow"] = AnimatedSprite.new("Graphics/Pictures/downarrow.PNG", 8, 28, 40, 2, @viewport)
     @sprites["downarrow"].x = middle_horizontal
     @sprites["downarrow"].y = middle_vertical + width_vertical
 

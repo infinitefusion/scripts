@@ -7,7 +7,7 @@ class MoveSelectionSprite < SpriteWrapper
 
   def initialize(viewport = nil, fifthmove = false)
     super(viewport)
-    @movesel = AnimatedBitmap.new("Graphics/Pictures/Summary/cursor_move")
+    @movesel = AnimatedBitmap.new("Graphics/Pictures/Summary/cursor_move.PNG")
     @frame = 0
     @index = 0
     @fifthmove = fifthmove
@@ -337,7 +337,7 @@ class PokemonSummary_Scene
     end
     status -= 1
     if status >= 0
-      imagepos.push(["Graphics/Pictures/statuses", 124, 100, 0, 16 * status, 44, 16])
+      imagepos.push(["Graphics/Pictures/statuses.PNG", 124, 100, 0, 16 * status, 44, 16])
     end
     # Show Pokérus cured icon
     if @pokemon.pokerusStage == 2
@@ -548,7 +548,7 @@ class PokemonSummary_Scene
     base = Color.new(248, 248, 248)
     shadow = Color.new(104, 104, 104)
     # Set background image
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_egg")
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_egg.PNG")
     imagepos = []
     # Show the Poké Ball containing the Pokémon
     ballimage = sprintf("Graphics/Pictures/Summary/icon_ball_%s", @pokemon.poke_ball)
@@ -817,9 +817,9 @@ class PokemonSummary_Scene
                 Color.new(136, 48, 48)] # Zero PP
     # Set background image
     if move_to_learn
-      @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_learnmove")
+      @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_learnmove.PNG")
     else
-      @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_movedetail")
+      @sprites["background"].setBitmap("Graphics/Pictures/Summary/bg_movedetail.PNG")
     end
     # Write various bits of text
     textpos = [

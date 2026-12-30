@@ -239,7 +239,7 @@ class PokemonPartyPanel < SpriteWrapper
     @overlaysprite = BitmapSprite.new(Graphics.width, Graphics.height, viewport)
     @overlaysprite.z = self.z + 4
     @hpbar = AnimatedBitmap.new("Graphics/Pictures/Party/overlay_hp")
-    @statuses = AnimatedBitmap.new("Graphics/Pictures/statuses")
+    @statuses = AnimatedBitmap.new("Graphics/Pictures/statuses.PNG")
     @selected = false
     @preselected = false
     @switching = false
