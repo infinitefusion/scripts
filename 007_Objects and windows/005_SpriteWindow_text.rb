@@ -1008,9 +1008,9 @@ end
 module UpDownArrowMixin
   def initUpDownArrow
     @uparrow = AnimatedSprite.create("Graphics/Pictures/uparrow", 8, 2, self.viewport)
-    @downarrow = AnimatedSprite.create("Graphics/Pictures/downarrow", 8, 2, self.viewport)
+    @downarrow = AnimatedSprite.create("Graphics/Pictures/downarrow.PNG", 8, 2, self.viewport)
     RPG::Cache.retain("Graphics/Pictures/uparrow")
-    RPG::Cache.retain("Graphics/Pictures/downarrow")
+    RPG::Cache.retain("Graphics/Pictures/downarrow.PNG")
     @uparrow.z = 99998
     @downarrow.z = 99998
     @uparrow.visible = false

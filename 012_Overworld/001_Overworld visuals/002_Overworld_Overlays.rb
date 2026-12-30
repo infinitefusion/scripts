@@ -154,7 +154,7 @@ class LightEffect
     if filename!=nil && filename!="" && pbResolveBitmap("Graphics/Pictures/"+filename)
       @light.setBitmap("Graphics/Pictures/"+filename)
     else
-      @light.setBitmap("Graphics/Pictures/LE")
+      @light.setBitmap("Graphics/Pictures/LE.PNG")
     end
     @light.z = 1000
     @event = event
@@ -187,7 +187,7 @@ end
 
 class LightEffect_Lamp < LightEffect
   def initialize(event,viewport=nil,map=nil)
-    lamp = AnimatedBitmap.new("Graphics/Pictures/LE")
+    lamp = AnimatedBitmap.new("Graphics/Pictures/LE.PNG")
     @light = Sprite.new(viewport)
     @light.bitmap  = Bitmap.new(128,64)
     src_rect = Rect.new(0, 0, 64, 64)

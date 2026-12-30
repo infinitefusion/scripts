@@ -1,4 +1,4 @@
-KNOWN_BITMAP_EXTENSIONS = /\.(bmp|png|gif|jpg|jpeg|dat)$/
+KNOWN_BITMAP_EXTENSIONS = /\.(bmp|png|gif|jpg|jpeg|dat)$/i
 
 #===============================================================================
 #  Reads files of certain format from a directory
@@ -120,10 +120,12 @@ end
 # archives.  Returns nil if the path can't be found.
 def pbResolveBitmap(x)
   return nil if !x
+  ext_match = x.match(KNOWN_BITMAP_EXTENSIONS)
   noext = x.gsub(KNOWN_BITMAP_EXTENSIONS,"")
   noext = pbLocalizedBitmapFilename(noext)
   filename = nil
   RTP.eachPathFor(noext) { |path|
+    filename = pbTryString(path+ext_match[0]) if !filename && ext_match
     filename = pbTryString(path+".png") if !filename
     filename = pbTryString(path+".PNG") if !filename
     filename = pbTryString(path+".gif") if !filename

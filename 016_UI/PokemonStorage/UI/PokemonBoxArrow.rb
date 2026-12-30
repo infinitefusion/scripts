@@ -14,8 +14,8 @@ class PokemonBoxArrow < SpriteWrapper
     @placingState = 0
     @heldpkmn = nil
     @handsprite = ChangelingSprite.new(0, 0, viewport)
-    @handsprite.addBitmap("point1", "Graphics/Pictures/Storage/cursor_point_1")
-    @handsprite.addBitmap("point2", "Graphics/Pictures/Storage/cursor_point_2")
+    @handsprite.addBitmap("point1", "Graphics/Pictures/Storage/cursor_point_1.PNG")
+    @handsprite.addBitmap("point2", "Graphics/Pictures/Storage/cursor_point_2.PNG")
     @handsprite.addBitmap("grab", "Graphics/Pictures/Storage/cursor_grab")
     @handsprite.addBitmap("fist", "Graphics/Pictures/Storage/cursor_fist")
     @handsprite.addBitmap("point1q", "Graphics/Pictures/Storage/cursor_point_1_q")

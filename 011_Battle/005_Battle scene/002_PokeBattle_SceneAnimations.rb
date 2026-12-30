@@ -167,7 +167,7 @@ class LineupAppearAnimation < PokeBattle_Animation
       if !@party[idxParty].able?
         graphicFilename = "Graphics/Pictures/Battle/icon_ball_faint"
       elsif @party[idxParty].status != :NONE
-        graphicFilename = "Graphics/Pictures/Battle/icon_ball_status"
+        graphicFilename = "Graphics/Pictures/Battle/icon_ball_status.PNG"
       else
         graphicFilename = "Graphics/Pictures/Battle/icon_ball"
       end

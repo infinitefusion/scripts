@@ -40,7 +40,7 @@ class PokemonTrainerCard_Scene
     if cardexists
       @sprites["card"].setBitmap(background_img_path) if cardexists
     else
-      @sprites["card"].setBitmap("Graphics/Pictures/Trainer Card/card")
+      @sprites["card"].setBitmap("Graphics/Pictures/Trainer Card/card.PNG")
     end
     @sprites["card"].z = -100
   end
