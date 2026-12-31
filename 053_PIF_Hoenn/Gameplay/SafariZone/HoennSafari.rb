@@ -14,7 +14,6 @@ HOENN_SAFARI_MAPS = [MAP_SAFARI_1,MAP_SAFARI_2,MAP_SAFARI_3,MAP_SAFARI_4,MAP_SAF
 
 class PokemonTemp
   attr_accessor :overworld_safari
-  attr_accessor :hoenn_safari
 end
 
 class SafariState
@@ -29,8 +28,7 @@ def initialize_safari
   nb_balls = 18 if nb_balls <= 0
 
   pbSafariState.pbStart(nb_balls)
-  $PokemonTemp.overworld_safari = true if $PokemonSystem.overworld_encounters
-  $PokemonTemp.hoenn_safari = true
+  $PokemonTemp.overworld_safari = true
   updateSafariBallDisplay()
   pbSafariState.area_types= initialize_area_types
   pbSafariState.area_unlock_methods= initialize_unlock_methods
@@ -39,12 +37,14 @@ end
 
 def initialize_area_types
   return {
-    :wetland => [[nil,3],],
-    :lakeland => [[:WATER,4]],
-    :badland => [[:NORMAL,6]],
-    :grassland => [[:GROUND,5]],
-    :woodland => [[nil,20]],
-    :mountains => [[:ELECTRIC,5]],
+    :wetland => [
+      [:same_species,nil,3],
+    ],
+    :lakeland => [[:different_species,:WATER,5]],
+    :badland => [[:different_species,:NORMAL,6]],
+    :grassland => [[:different_species,:GROUND,5]],
+    :woodland => [[:different_species,nil,20]],
+    :mountains => [[:different_species,:ELECTRIC,5]],
   }
 end
 
@@ -54,6 +54,7 @@ def initialize_unlock_methods
     chosen_method = rand(methods.size)
     unlock_methods[type] = chosen_method
   end
+  echoln unlock_methods
   return unlock_methods
 end
 
@@ -78,19 +79,22 @@ end
 # Returns how many catches count toward the requirement.
 #   :different_species => number of distinct species (optionally only of the given type)
 #   :same_species      => highest number of catches of any single species (optionally only of the given type)
-def count_safari_caught(type = nil)
-  caught_pokemon = pbSafariState.caught_pokemon || []
-  caught_species =  caught_pokemon.map(&:species)
-  caught_species = caught_species.select { |species| GameData::Species.get(species).hasType?(type) } if type
-  return caught_species.uniq.size
+def count_safari_caught(method_type, type = nil)
+  caught = pbSafariState.caught_pokemon || []
+  caught = caught.select { |s| GameData::Species.get(s).hasType?(type) } if type
+
+  case method_type
+  when :same_species
+    return caught.group_by { |species| species }.values.map(&:size).max || 0
+  else # :different_species
+    return caught.uniq.size
+  end
 end
 
 def count_safari_species(compared_species)
   nb = 0
   caught = pbSafariState.caught_pokemon || []
-  echoln caught
-  caught.each do |caught_pokemon|
-    caught_species = caught_pokemon.species
+  caught.each do |caught_species|
     if caught_species == compared_species
       nb += 1
     end
@@ -98,13 +102,22 @@ def count_safari_species(compared_species)
   return nb
 end
 
-def safari_requirement_text(type_id, nb_to_catch)
-  echoln type_id
-  if type_id
-    type_name = type_id ? GameData::Type.get(type_id).name : nil
-    return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] different \\C[1]{2}-type\\C[0] Pokémon on this Safari.", nb_to_catch, type_name)
-  else
-    return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] different species of Pokémon on this Safari.", nb_to_catch)
+def safari_requirement_text(method_type, type_id, nb_to_catch)
+  type_name = type_id ? GameData::Type.get(type_id).name : nil
+
+  case method_type
+  when :different_species
+    if type_name
+      return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] different \\C[1]{2}-type\\C[0] Pokémon on this Safari.", nb_to_catch, type_name)
+    else
+      return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] different species of Pokémon on this Safari.", nb_to_catch)
+    end
+  when :same_species
+    if type_name
+      return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] \\C[1]{2}-type\\C[0] Pokémon of the same species on this Safari.", nb_to_catch, type_name)
+    else
+      return _INTL("I can only let you through if you've caught at least \\C[1]{1}\\C[0] Pokémon of the same species on this Safari.", nb_to_catch)
+    end
   end
 end
 
@@ -113,20 +126,18 @@ def safariNewAreaCheck(area_id)
 
   unlock_methods = pbSafariState.area_types[area_id]
   unlock_method  = unlock_methods[pbSafariState.area_unlock_methods[area_id]]
-  type_id, nb_to_catch = unlock_method
-  echoln type_id
+  method_type, type_id, nb_to_catch = unlock_method
 
   pbCallBub(2, @event_id)
   pbMessage(_INTL("Halt! This way is the \\C[1]{1}\\C[0].", area_name))
   pbCallBub(2, @event_id)
-  pbMessage(safari_requirement_text(type_id, nb_to_catch))
+  pbMessage(safari_requirement_text(method_type, type_id, nb_to_catch))
 
   icons = displayCaughtPokemonIcons
   pbWait(40)
   icons.dispose
 
-  nb_caught = count_safari_caught(type_id)
-  echoln nb_caught
+  nb_caught = count_safari_caught(method_type, type_id)
   if nb_caught >= nb_to_catch
     pbSEPlay("GUI naming confirm")
     pbCallBub(2, @event_id)
@@ -280,7 +291,6 @@ class Trainer
   attr_accessor :safari_caught
 end
 def record_safari_catch(pokemon)
-  echoln "recording safari catch #{pokemon.species}"
   pbSafariState.caught_pokemon = [] unless pbSafariState.caught_pokemon
   pbSafariState.caught_pokemon << pokemon# unless pbSafariState.caught_pokemon.include?(pokemon.species)
 end
@@ -332,10 +342,9 @@ def try_catch_safari_pokemon(pokemon_event)
     if shake >= 4
       spritesLoader = BattleSpriteLoader.new
       pokemon.pif_sprite = spritesLoader.obtain_pif_sprite(pokemon.species)
-      showPokemonInPokeballWithMessage(pokemon.pif_sprite, _INTL("{1} obtained {2}!\\me[Pkmn get]\\wtnp[15]\1",$Trainer.name,pokemon.name))
+      showPokemonInPokeballWithMessage(pokemon.pif_sprite, _INTL("{1} obtained {2}!\\me[Pkmn get]\\wtnp[80]\1",$Trainer.name,pokemon.name), pokemon: pokemon)
       record_safari_catch(pokemon)
       pbAddPokemonSilent(pokemon)
-      pokemon_event.spawn_safari_ball_event if pokemon_event.stole_item
       pokemon_event.despawn
       return
     end
@@ -358,18 +367,15 @@ end
 
 
 Events.onAction.prepend(proc { |_sender, _e|
-  next unless $PokemonTemp.overworld_safari
+  next unless Settings::HOENN && $PokemonTemp.overworld_safari
   next if $game_player.jumping? || $game_player.moving?
   next if $game_player.pbFacingEvent
-  next unless is_outdoor_map?
-  facing_terrain = $game_player.pbFacingTerrainTag
-  next if facing_terrain.can_surf_freely && !$PokemonGlobal.surfing
-  next if facing_terrain.acroBike
-  if pbSafariState.ballcount >= 0
-    pbSafariState.ballcount -= 1
-    updateSafariBallDisplay
-    ball_event = throw_ow_safari_ball
-  end
+  next if $game_player.pbFacingTerrainTag.can_surf_freely && !$PokemonGlobal.surfing
+
+  next if pbSafariState.ballcount <= 0
+  pbSafariState.ballcount -= 1
+  updateSafariBallDisplay
+  ball_event = throw_ow_safari_ball
   check_nb_safari_balls_left
 })
 

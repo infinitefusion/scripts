@@ -223,9 +223,8 @@ def generateTrainerTradeOffer(trainer)
       return trainer
     end
 
-    pif_sprite = BattleSpriteLoader.new.get_pif_sprite_from_species(offered_pokemon.species)
     message = _INTL("{1} {2} is offering {3} (Level {4}) for your {5}.", trainerClassName, trainerName, offered_pokemon.name, offered_pokemon.level, chosen_pokemon.name)
-    showPokemonInPokeballWithMessage(pif_sprite, message)
+    showPokemonInPokeballWithMessage(offered_pokemon.pif_sprite, message, pokemon: offered_pokemon)
 
     if pbConfirmMessage(_INTL("Trade away {1} for {2} {3}'s {4}?", chosen_pokemon.name, trainerClassName, trainerName, offered_pokemon.name))
       pbStartTrade(chosen_index, offered_pokemon, offered_pokemon.name, trainer.trainerName, 0)
