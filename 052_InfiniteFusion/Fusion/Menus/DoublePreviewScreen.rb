@@ -162,12 +162,12 @@ class DoublePreviewScreen
     # picturePath = getPicturePath(head_pokemon, body_pokemon)
     # bitmap = AnimatedBitmap.new(picturePath)
     spriteLoader = BattleSpriteLoader.new
+    pif_sprite = spriteLoader.obtain_fusion_pif_sprite(head_pokemon,body_pokemon)
 
-    bitmap = GameData::Species.front_sprite_bitmap(dexNumber)
+    bitmap = spriteLoader.load_pif_sprite_directly(pif_sprite)
     bitmap.shiftAllColors(dexNumber, bodyShiny, headShiny)
 
     bitmap.scale_bitmap(Settings::FRONTSPRITE_SCALE)
-    pif_sprite = spriteLoader.obtain_fusion_pif_sprite(head_pokemon,body_pokemon)
 
     if window_position == 0
       @sprite_left = pif_sprite
