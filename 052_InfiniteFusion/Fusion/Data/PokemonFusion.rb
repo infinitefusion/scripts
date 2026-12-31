@@ -780,13 +780,13 @@ class PokemonFusionScene
 
     spriteloader = BattleSpriteLoader.new
     if pokemon_body.pif_sprite && $PokemonSystem.random_sprites
-      @sprites["rsprite1"].bitmap = spriteloader.load_pif_sprite_directly(pokemon_body.pif_sprite).bitmap
+      @sprites["rsprite1"].bitmap = GameData::Species.front_sprite_bitmap_pokemon(pokemon_body).bitmap
     else
       @sprites["rsprite1"].setPokemonBitmapFromId(poke_body_number, false, pokemon_body.shiny?)
     end
 
     if pokemon_head.pif_sprite && $PokemonSystem.random_sprites
-      @sprites["rsprite3"].bitmap = spriteloader.load_pif_sprite_directly(pokemon_head.pif_sprite).bitmap
+      @sprites["rsprite3"].bitmap = GameData::Species.front_sprite_bitmap_pokemon(pokemon_head).bitmap
     else
       @sprites["rsprite3"].setPokemonBitmapFromId(poke_head_number, false, pokemon_head.shiny?)
     end
@@ -799,7 +799,11 @@ class PokemonFusionScene
     end
 
     # this will use the sprite that is set when we call obtain_fusion_pif_sprite, and apply the shiny effect
-    @sprites["rsprite2"].bitmap = spriteloader.load_pif_sprite_directly(@fusion_pif_sprite).bitmap
+    fusion_bitmap = spriteloader.load_pif_sprite_directly(@fusion_pif_sprite)
+    if pokemon_body.shiny? || pokemon_head.shiny?
+      fusion_bitmap.shiftAllColors(GameData::Species.get(newspecies).id_number, pokemon_body.shiny?, pokemon_head.shiny?)
+    end
+    @sprites["rsprite2"].bitmap = fusion_bitmap.bitmap
 
     splicer_bitmap = "Graphics/Items/#{splicerItem}"
     @sprites["dnasplicer"].setBitmap(splicer_bitmap)

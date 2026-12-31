@@ -843,7 +843,6 @@ def reverseFusion(pokemon)
   pokemon.exp_when_fused_body = head_exp
   pokemon.exp_when_fused_head = body_exp
 
-  pokemon.head_shiny, pokemon.body_shiny = pokemon.body_shiny, pokemon.head_shiny
   pokemon.original_body, pokemon.original_head = pokemon.original_head, pokemon.original_body
   # play animation
   pbFadeOutInWithMusic(99999) {
@@ -860,25 +859,9 @@ ItemHandlers::UseOnPokemon.add(:INFINITEREVERSERS, proc { |item, pokemon, scene|
     next false
   end
   if Kernel.pbConfirmMessage(_INTL("Should {1} be reversed?", pokemon.name))
-    body = getBasePokemonID(pokemon.species, true)
-    head = getBasePokemonID(pokemon.species, false)
-    newspecies = (head) * Settings::NB_POKEMON + body
-
-    body_exp = pokemon.exp_when_fused_body
-    head_exp = pokemon.exp_when_fused_head
-
-    pokemon.exp_when_fused_body = head_exp
-    pokemon.exp_when_fused_head = body_exp
-
-    # play animation
-    pbFadeOutInWithMusic(99999) {
-      fus = PokemonEvolutionScene.new
-      fus.pbStartScreen(pokemon, newspecies, true)
-      fus.pbEvolution(false, true)
-      fus.pbEndScreen
-      scene.pbRefreshAnnotations(proc { |p| pbCheckEvolution(p, item) > 0 })
-      scene.pbRefresh
-    }
+    reverseFusion(pokemon)
+    scene.pbRefreshAnnotations(proc { |p| pbCheckEvolution(p, item) > 0 })
+    scene.pbRefresh
     next true
   end
 

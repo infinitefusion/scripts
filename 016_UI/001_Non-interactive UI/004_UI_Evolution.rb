@@ -512,10 +512,15 @@ class PokemonEvolutionScene
     rsprite1.y = (Graphics.height-64)/2
     @pokemon.preEvolved_pif_sprite = @pokemon.pif_sprite
     @pokemon.pif_sprite = evolution_pif_sprite
+    @pokemon.swap_shiny if reversing
     rsprite2 = PokemonSprite.new(@viewport)
     rsprite2.setOffset(PictureOrigin::Center)
 
-    rsprite2.setPokemonBitmapPIFSprite(evolution_pif_sprite)
+    evolution_bitmap = spriteLoader.load_pif_sprite_directly(evolution_pif_sprite)
+    if @pokemon.shiny?
+      evolution_bitmap.shiftAllColors(GameData::Species.get(newspecies).id_number, @pokemon.bodyShiny?, @pokemon.headShiny?)
+    end
+    rsprite2.setAnimatedBitmap(evolution_bitmap)
     rsprite2.x       = rsprite1.x
     rsprite2.y       = rsprite1.y
     rsprite2.opacity = 0
