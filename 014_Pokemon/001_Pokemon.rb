@@ -372,11 +372,26 @@ class Pokemon
     return @radar_shiny
   end
   def bodyShiny?
-    return @body_shiny
+    return @body_shiny || shinyHalfUnknown?
   end
 
   def headShiny?
-    return @head_shiny
+    return @head_shiny || shinyHalfUnknown?
+  end
+
+  # For both or unfused.
+  def bothShiny?
+    return headShiny? && bodyShiny?
+  end
+
+  # The game marks a shiny half only when the player fuses. Without a mark, the whole Pokemon is shiny.
+  def shinyHalfUnknown?
+    return shiny? && !@head_shiny && !@body_shiny
+  end
+
+  # To swap easily head and body.
+  def swap_shiny
+    @head_shiny, @body_shiny = @body_shiny, @head_shiny
   end
 
 
