@@ -433,7 +433,7 @@ class PokemonPartyPanel < SpriteWrapper
         # Draw shiny icon
         if @pokemon.shiny?
           imagePos = []
-          addShinyStarsToGraphicsArray(imagePos, 80, 48, @pokemon.bodyShiny?, @pokemon.headShiny?, @pokemon.debugShiny?, @pokemon.radarShiny?, 0, 0, 16, 16)
+          addShinyStarsToGraphicsArray(imagePos, 80, 48, @pokemon.body_shiny, @pokemon.head_shiny, @pokemon.debugShiny?, @pokemon.radarShiny?, 0, 0, 16, 16)
           pbDrawImagePositions(@overlaysprite.bitmap, imagePos)
         end
       end
