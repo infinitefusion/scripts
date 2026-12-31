@@ -31,7 +31,7 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
   def initUIElements
     Kernel.pbClearText()
-    @sprites["pokeicon_fused"] = PokemonIconSprite.new(@fused_pokemon.species, @viewport)
+    @sprites["pokeicon_fused"] = PokemonIconSprite.new(@fused_pokemon, @viewport)
     @sprites["pokeicon_fused"].x = 12
     @sprites["pokeicon_fused"].y = 0
 
@@ -84,11 +84,11 @@ class FusionMovesOptionsScene < PokemonOption_Scene
 
   def showPokemonIcons
 
-    @sprites["pokeicon_1"] = PokemonIconSprite.new(@head_species.species, @viewport)
+    @sprites["pokeicon_1"] = PokemonIconSprite.new(@fused_pokemon.original_head, @viewport)
     @sprites["pokeicon_1"].x = 264
     @sprites["pokeicon_1"].y = 50
 
-    @sprites["pokeicon_2"] = PokemonIconSprite.new(@body_species.species, @viewport)
+    @sprites["pokeicon_2"] = PokemonIconSprite.new(@fused_pokemon.original_body, @viewport)
     @sprites["pokeicon_2"].x = 388
     @sprites["pokeicon_2"].y = 50
 
