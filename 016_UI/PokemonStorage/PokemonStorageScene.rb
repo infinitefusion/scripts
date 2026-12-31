@@ -945,7 +945,7 @@ class PokemonStorageScene
         textstrings.push([_INTL("No item"), 86, 336, 2, base, nonshadow])
       end
       if pokemon.shiny?
-        addShinyStarsToGraphicsArray(imagepos, 156, 198, pokemon.bodyShiny?, pokemon.headShiny?, pokemon.debugShiny?, pokemon.radarShiny?, nil, nil, nil, nil, false, true)
+        addShinyStarsToGraphicsArray(imagepos, 156, 198, pokemon.body_shiny, pokemon.head_shiny, pokemon.debugShiny?, pokemon.radarShiny?, nil, nil, nil, nil, false, true)
         # imagepos.push(["Graphics/Pictures/shiny", 156, 198])
       end
       typebitmap = AnimatedBitmap.new("Graphics/Pictures/types")

@@ -65,8 +65,7 @@ class PokemonPokedexInfo_Scene
     @sprites["bgSelected_next"].setBitmap("Graphics/Pictures/Pokedex/bg_forms_selected_small")
     @sprites["bgSelected_next"].visible = false
 
-    @creditsOverlaySprite = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
-    @creditsOverlay = @creditsOverlaySprite.bitmap
+    @creditsOverlay = BitmapSprite.new(Graphics.width, Graphics.height, @viewport).bitmap
 
   end
 
@@ -260,8 +259,11 @@ class PokemonPokedexInfo_Scene
 
   def load_pif_sprite(pif_sprite)
     animated_bitmap = @spritesLoader.load_pif_sprite_directly(pif_sprite) if pif_sprite
-    return animated_bitmap.bitmap if animated_bitmap
-    return nil
+    return nil unless animated_bitmap
+    if @pokemon && @pokemon.shiny?
+      animated_bitmap.shiftAllColors(@pokemon.id_number, @pokemon.bodyShiny?, @pokemon.headShiny?)
+    end
+    return animated_bitmap.bitmap
   end
 
   def get_substitution_id(dex_number)
@@ -451,12 +453,7 @@ class PokemonPokedexInfo_Scene
 
   def showSpriteCredits(filename, generated_sprite = false)
     return unless filename
-    if !@creditsOverlaySprite || @creditsOverlaySprite.disposed?
-      @creditsOverlaySprite = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
-      @creditsOverlay = @creditsOverlaySprite.bitmap
-    else
-      @creditsOverlay.clear
-    end
+    @creditsOverlay.dispose
 
     spritename = File.basename(filename, '.*')
 
@@ -473,6 +470,7 @@ class PokemonPokedexInfo_Scene
     x = Graphics.width / 2
     label_base_color = Color.new(248, 248, 248)
     label_shadow_color = Color.new(104, 104, 104)
+    @creditsOverlay = BitmapSprite.new(Graphics.width, Graphics.height, @viewport).bitmap
     split_name = splitSpriteCredits(author_name, @creditsOverlay, @creditsOverlay.width - 20)
     line_height = @creditsOverlay.text_size(author_name).height
     textpos = split_name.each_with_index.map { |name, index|
